@@ -120,14 +120,14 @@
                                 'bg-provisional-soft' : isProvisionalShift(shift)}">
                 <span :title="shift.name" class="truncate min-w-0 pr-0.5">{{ shift.name }}</span>
                 <span class="contents md:max-xl:flex md:max-xl:col-span-2 md:max-xl:row-start-2 justify-center">
-                    <span class="text-xs flex items-center justify-end gap-1 tabular-nums whitespace-nowrap">
+                    <span class="text-xs flex items-center justify-end gap-1 tabular-nums whitespace-nowrap md:max-xl:min-w-[calc(6ch+1rem)]">
                         <span :class="{ 'invisible' : !checkUsePrivateCar(shift, day)?.start }"
                             title="私用車(直行)"
                             class="rounded-full bg-ink w-2 h-2 shrink-0">
                         </span>
                         <span class="text-xs tabular-nums">{{ shift.displayTime.start }}-</span>
                     </span>
-                    <span class="flex items-center gap-1">
+                    <span class="flex items-center gap-1 md:max-xl:min-w-[calc(6ch+1rem)]">
                         <span class="text-xs tabular-nums">{{ shift.displayTime.end }}</span>
                         <!--小サイズモニタ用の直帰マーク-->
                         <span :class="{ 'invisible' : !checkUsePrivateCar(shift, day)?.end }"
