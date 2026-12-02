@@ -203,7 +203,7 @@
 <template>
     <div>
         <!--PC用画面　1024px以上で表示-->
-        <div class="hidden md:flex md:flex-col gap-2">
+        <div class="hidden md:flex md:flex-col gap-2 pb-2">
             <!-- 日付・シフト・休み情報 -->
             <div class="grid grid-cols-7 gap-2 px-2 py-1  sticky top-(--header-height) z-4 bg-surface shadow-sm font-bold">
                 <!-- computedされた日付配列を繰り返す（7回）各DOMを識別するために一意なkeyが必要 -->
