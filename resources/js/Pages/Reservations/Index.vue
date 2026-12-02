@@ -189,6 +189,17 @@
         shiftEditForm.defaults();
     }
 
+    // 予約入力ポップアップの内容を空にする
+    // 新規予約専用
+    const resetReservationForm = () =>{
+        reservationForm.reset();
+        reservationForm.clearErrors();
+
+        const date = getDefaultReservationDate();
+        reservationForm.date = date;
+        autofillDate.value = date;
+    }
+
     //--------------------------------------------computed関数-------------------------------------------
     const isDirtyPopup = computed(() => {
         const checkArray = [
@@ -314,6 +325,7 @@
                     preserveScroll: true,
                     onSuccess: () =>{
                         closePopup();
+                        resetReservationForm();
                     },
                 });
                 return;
@@ -343,12 +355,7 @@
         switch(popupMode.value) {
             case 'create':
                 if(confirm("入力内容を消去しますか？")){
-                    reservationForm.reset();
-                    reservationForm.clearErrors();
-
-                    const date = getDefaultReservationDate();
-                    reservationForm.date = date;
-                    autofillDate.value = date;
+                    resetReservationForm();
                 }
                 return;
 
