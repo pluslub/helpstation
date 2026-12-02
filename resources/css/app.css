@@ -29,6 +29,10 @@
     --color-shift-medium: var(--color-sky-300);
     --color-shift-soft: var(--color-sky-50);
 
+    /* メモ */
+    --color-memo: var(--color-green-700);
+    --color-memo-soft: var(--color-green-50);
+
     /* バッジ */
     --color-provisional: var(--color-yellow-900);         /* 仮登録 */
     --color-provisional-soft: var(--color-yellow-100);

@@ -19,6 +19,7 @@
     const props = defineProps({
         reservations: Array,    //reservations:Array：'client','supportType','vehicle','staffAssignments.staff'
         shiftDetails: Array,
+        memos: Array,
         month: String,
         prevMonth: String,
         nextMonth: String,
@@ -157,6 +158,7 @@
                 :allReservations="props.reservations"
                 :reservations="filteredReservations"
                 :shiftDetails="shiftDetails"
+                :memos="memos"
                 :weekStart="day"
                 :showYearOnFirstDay="index === 0"
                 readonly>

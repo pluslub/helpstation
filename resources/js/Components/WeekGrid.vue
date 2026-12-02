@@ -10,6 +10,7 @@
 
     import DayReservationList from './DayReservationList.vue';
     import DayShiftInfo from './DayShiftInfo.vue';
+    import DayMemoList from './DayMemoList.vue';
 
     import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 
@@ -18,9 +19,10 @@
         //絞り込み前の予約配列
         //reservationsの構造
         // reservations:Array：'client','supportType','vehicle','staffAssignments.staff'
-        allReservations: Array,
-        reservations: Array,    //絞り込み後の予約配列
-        shiftDetails: Array,
+        allReservations: { type: Array, default: () => []},
+        reservations: { type: Array, default: () => []},    //絞り込み後の予約配列
+        shiftDetails: { type: Array, default: () => []},
+        memos: { type: Array, default: () => []},
         weekStart: String,
         openedReservationId: Number,
         shiftClickableDate: String,
@@ -131,6 +133,16 @@
         return {shiftMap, desiredOffNameMap, dayOffNameMap, privateCarMap};
     });
 
+    const memoByDay = computed(() => {
+        const memoMap = {};
+
+        for (const m of props.memos) {
+            const day = m.date.slice(0, 10);
+            (memoMap[day] ??= []).push(m);
+        }
+        return memoMap;
+    });
+
     const onClickDateHeader = (date) => {
         emit('click-date-header', date);
     }
@@ -230,9 +242,9 @@
                 <div class="grid grid-cols-7 gap-2 px-2">
                     <div v-for="day in days" :key="day.date" class="min-w-0">
                         <DayShiftInfo
-                            :shifts="shiftByDay.shiftMap[day.date]??[]"
-                            :desiredOffs ="shiftByDay.desiredOffNameMap[day.date]??[]"
-                            :dayOffs ="shiftByDay.dayOffNameMap[day.date]??[]"
+                            :shifts="shiftByDay.shiftMap[day.date] ?? []"
+                            :desiredOffs ="shiftByDay.desiredOffNameMap[day.date] ?? []"
+                            :dayOffs ="shiftByDay.dayOffNameMap[day.date] ?? []"
                             :privateCars = "shiftByDay.privateCarMap"
                             :allReservations="props.allReservations"
                             :openedReservationId="openedReservationId"
@@ -249,12 +261,22 @@
                 </div>
             </details>
 
+            <!-- メモカード -->
+            <div class="grid grid-cols-7 gap-2 px-2">
+                <div v-for="day in days" :key="day.date" class="flex flex-col gap-2 min-w-0">
+                    <DayMemoList
+                        :memos="memoByDay[day.date] ?? []"
+                    >
+                    </DayMemoList>
+                </div>
+            </div>
+
             <!-- 予約カード -->
             <div class="grid grid-cols-7 gap-2 px-2">
                 <div v-for="day in days" :key="day.date" class="flex flex-col gap-2 min-w-0" data-day-column>
                             <!--カードを装飾する。選択されている予約：オレンジ、同じ時間帯の予約：ピンク-->
                     <DayReservationList
-                        :reservations="reservationsByDay[day.date]??[]"
+                        :reservations="reservationsByDay[day.date] ?? []"
                         :openedReservationId="openedReservationId"
                         :highlighted-date="highlightedDate"
                         :highlighted-time="highlightedTime"
@@ -305,6 +327,7 @@
             </div>
             <div v-if="selectedDay"
                 class="flex flex-col gap-2 px-2">
+                <!-- シフトカード -->
                 <details class="group">
                     <summary class="list-none cursor-pointer flex items-center relative justify-center  gap-1 bg-shift-soft rounded-lg border-t-4 border-shift px-2 py-1 group-open:rounded-b-none">
                         <span class="text-xs text-ink-muted">
@@ -312,11 +335,13 @@
                             休暇{{ shiftCountByDay[selectedDay.date].dayOff }}・
                             希望休{{ shiftCountByDay[selectedDay.date].desiredOff }}
                         </span>
-                        <ChevronDownIcon class="group-open:rotate-180 w-4 h-4 absolute right-2"/></summary>
+                        <ChevronDownIcon class="group-open:rotate-180 w-4 h-4 absolute right-2"/>
+                    </summary>
+
                     <DayShiftInfo
-                        :shifts="shiftByDay.shiftMap[selectedDay?.date]??[]"
-                        :desiredOffs ="shiftByDay.desiredOffNameMap[selectedDay?.date]??[]"
-                        :dayOffs ="shiftByDay.dayOffNameMap[selectedDay?.date]??[]"
+                        :shifts="shiftByDay.shiftMap[selectedDay?.date] ?? []"
+                        :desiredOffs ="shiftByDay.desiredOffNameMap[selectedDay?.date] ?? []"
+                        :dayOffs ="shiftByDay.dayOffNameMap[selectedDay?.date] ?? []"
                         :privateCars = "shiftByDay.privateCarMap"
                         :allReservations="props.allReservations"
                         :openedReservationId="openedReservationId"
@@ -330,9 +355,17 @@
                         attached >
                     </DayShiftInfo>
                 </details>
+                <!-- メモカード -->
+                <div>
+                    <DayMemoList
+                        :memos="memoByDay[selectedDay?.date] ?? []"
+                    >
+                    </DayMemoList>
+                </div>
+                <!-- 予約カード -->
                 <div data-day-column>
                     <DayReservationList
-                        :reservations="reservationsByDay[selectedDay?.date]??[]"
+                        :reservations="reservationsByDay[selectedDay?.date] ?? []"
                         :openedReservationId="openedReservationId"
                         :highlighted-date="highlightedDate"
                         :highlighted-time="highlightedTime"
