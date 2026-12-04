@@ -1,7 +1,16 @@
 <script setup>
+    import { PlusIcon } from '@heroicons/vue/24/outline';
+
     const props = defineProps({
         memos: { type: Array, default: () => []},
+        mode: String,
+        readonly: { type: Boolean, default: false},
     });
+
+    const emit = defineEmits(['add-memo']);
+    const onClickAddMemo = () => {
+        emit('add-memo');
+    }
 
     const formatMemoTime = (m) => {
         let text = "";
@@ -22,52 +31,61 @@
 </script>
 
 <template>
-    <div v-if="props.memos.length > 0" class="flex flex-col gap-2">
-        <div v-for="m in props.memos"
-            :key="m.id"
-            class="grid
-                 grid-cols-[4.5rem_1fr]
-                 border-l-4 border-memo
-                 bg-memo-soft rounded-lg
-                 shadow-sm
-                 p-1
-                 gap-x-1
-                 gap-y-2
-                 max-md:grid-cols-[7rem_1fr]
-                 md:max-2xl:grid-cols-[minmax(0,1fr)_auto]">
-            <span class="col-start-1
-                    row-start-1
-                    col-span-2
-                    break-words
-                    line-clamp-3
-                    min-w-0">
-                {{ m.content }}</span>
-            <div v-if="m.staff.length > 0"
+    <div>
+        <div v-if="!props.readonly">
+            <button @click="onClickAddMemo()"
+                    class="btn bg-surface p-1 max-md:p-2"
+                    title="メモを追加">
+                <PlusIcon class="w-5 h-5"/>
+            </button>
+        </div>
+        <div v-if="props.memos.length > 0" class="flex flex-col gap-2">
+            <div v-for="m in props.memos"
+                :key="m.id"
                 class="grid
-                    grid-cols-2
+                    grid-cols-[4.5rem_1fr]
+                    border-l-4 border-memo
+                    bg-memo-soft rounded-lg
+                    shadow-sm
+                    p-1
                     gap-x-1
-                    min-w-0
-                    col-start-1
-                    row-start-2
-                    md:max-2xl:row-start-3
-                    md:max-2xl:col-span-2
-                    md:max-2xl:flex
-                    md:max-2xl:flex-wrap">
-                <span v-for="s in m.staff"
-                :key="s.id"
-                    class="text-sm
-                    truncate">
-                {{ s.name }}</span>
+                    gap-y-2
+                    max-md:grid-cols-[7rem_1fr]
+                    md:max-2xl:grid-cols-[minmax(0,1fr)_auto]">
+                <span class="col-start-1
+                        row-start-1
+                        col-span-2
+                        break-words
+                        line-clamp-3
+                        min-w-0">
+                    {{ m.content }}</span>
+                <div v-if="m.staff.length > 0"
+                    class="grid
+                        grid-cols-2
+                        gap-x-1
+                        min-w-0
+                        col-start-1
+                        row-start-2
+                        md:max-2xl:row-start-3
+                        md:max-2xl:col-span-2
+                        md:max-2xl:flex
+                        md:max-2xl:flex-wrap">
+                    <span v-for="s in m.staff"
+                    :key="s.id"
+                        class="text-sm
+                        truncate">
+                    {{ s.name }}</span>
+                </div>
+                <span v-if="m.start_time || m.end_time"
+                    class="col-start-2
+                        row-start-2
+                        text-sm
+                        self-center
+                        whitespace-nowrap
+                        md:max-2xl:col-start-1
+                        md:max-2xl:col-span-2">
+                    {{ formatMemoTime(m) }}</span>
             </div>
-            <span v-if="m.start_time || m.end_time"
-                 class="col-start-2
-                    row-start-2
-                    text-sm
-                    self-center
-                    whitespace-nowrap
-                    md:max-2xl:col-start-1
-                    md:max-2xl:col-span-2">
-                {{ formatMemoTime(m) }}</span>
         </div>
     </div>
 </template>

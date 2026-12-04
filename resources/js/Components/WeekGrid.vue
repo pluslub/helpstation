@@ -38,7 +38,13 @@
         readonly: { type: Boolean, default: false},
     });
 
-    const emit = defineEmits(['update', 'approve', 'view', 'click-shift', 'click-date-header']);
+    const emit = defineEmits(['update',
+            'approve',
+            'view',
+            'click-shift',
+            'click-date-header',
+            'add-memo',
+        ]);
 
     //------------------------------------------------関数-----------------------------------------------
 
@@ -159,8 +165,12 @@
         emit('view', res, rect);
     }
 
-    const onClickShift  = (date, shift ) => {
+    const onClickShift = (date, shift ) => {
         emit('click-shift', date, shift);
+    }
+
+    const onClickAddMemo = (date) => {
+        emit('add-memo', date);
     }
 
     //---------------------------------------スマホ用---------------------------------------------------------
@@ -266,6 +276,8 @@
                 <div v-for="day in days" :key="day.date" class="flex flex-col gap-2 min-w-0">
                     <DayMemoList
                         :memos="memoByDay[day.date] ?? []"
+                        :readonly="readonly"
+                        @add-memo="onClickAddMemo(day.date)"
                     >
                     </DayMemoList>
                 </div>
@@ -359,6 +371,8 @@
                 <div>
                     <DayMemoList
                         :memos="memoByDay[selectedDay?.date] ?? []"
+                        :readonly="readonly"
+                        @add-memo="onClickAddMemo(selectedDay.date)"
                     >
                     </DayMemoList>
                 </div>

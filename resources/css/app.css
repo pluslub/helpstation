@@ -31,6 +31,7 @@
 
     /* メモ */
     --color-memo: var(--color-green-700);
+    --color-memo-medium: var(--color-green-300);
     --color-memo-soft: var(--color-green-50);
 
     /* バッジ */

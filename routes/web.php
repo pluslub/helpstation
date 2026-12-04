@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 use App\Http\Controllers\ShiftController;
+use App\Http\Controllers\MemoController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ApprovalController;
@@ -55,6 +56,10 @@ Route::middleware('auth')->group(function () {
 
     //管理者：職員1人・1日分のシフトを編集
     Route::put('/shift-details/{shiftDetail}', [ShiftController::class, 'updateDetail'])->name('shift-details.update');
+
+    /** メモ機能 */
+    // 職員: メモ新規追加
+    Route::post('/memos', [MemoController::class, 'store'])->name('memos.store');
 
     /** 承認機能 */
     //管理者：職員全員・1か月分のシフト承認画面表示
