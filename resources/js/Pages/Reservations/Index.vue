@@ -256,9 +256,12 @@ import { memo } from 'react';
         }
     });
 
+    //入力中の予約日・メモの日付を返す（見出しの色・スマホのタブに使う）
     const highlightedDate = computed(() => {
         if(showPopup.value && popupMode.value !== 'view' && activeForm.value.date){
             return activeForm.value?.date;
+        }else if(showMemoPopup.value && activeMemoForm.value.date){
+            return activeMemoForm.value.date;
         }else{
             return null;
         }
