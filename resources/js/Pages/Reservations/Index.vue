@@ -152,6 +152,11 @@ import { memo } from 'react';
         return;
     }
 
+    // 引数がなければ今週に移る
+    const goToWeek = (week) =>{
+        router.get('/', { week }, { preserveState: true, preserveScroll: true, replace: beforeNavigate() });
+    };
+
     const { closePopup, beforeNavigate } = usePopupHistory(isAnyPopupOpen, hideAllPopups);
     const moveWeek = (date, isValid) => {
         if(!date || !isValid) return;
@@ -159,9 +164,7 @@ import { memo } from 'react';
 
         //表示されてる週の日付の場合何もしない。
         if(props.weekStart <= date && date < props.nextWeek) return;
-
-        router.get('/', { week: date }, { preserveState: true, preserveScroll: true, replace: beforeNavigate() });
-
+        goToWeek(date);
     }
     const { onChange, onKeyDown, onEnter, onBlur } = useDateInputCommit(moveWeek);
 
@@ -510,8 +513,7 @@ import { memo } from 'react';
         }else{
             return;
         }
-
-        router.get('/', { week: displayWeekOnKeyDown }, { preserveState: true, preserveScroll: true });
+        goToWeek(displayWeekOnKeyDown);
     };
 
     const onClickShift = (date, shift) =>{
@@ -656,6 +658,14 @@ import { memo } from 'react';
         activeForm.value.date = date;
     };
 
+    const onClickPrevWeek = (week) => {
+        goToWeek(week);
+    }
+
+    const onClickNextWeek = (week) => {
+        goToWeek(week);
+    }
+
     //ページ表示時にキーダウンイベントを追加
     onMounted(() =>{
         window.addEventListener("keydown", handleKeydown);
@@ -705,16 +715,18 @@ import { memo } from 'react';
         </ReservationFilter>
         <!--週の操作　PC版のみ表示-->
         <div class="hidden gap-2 items-center justify-self-center md:flex md:order-none md:w-auto">
-            <Link :href="`/?week=${prevWeek}`"
-                    preserve-state preserve-scroll
+            <button type="button"
+                    @click="goToWeek(prevWeek);"
                     class="btn btn-outline border-line text-ink"
-                     aria-label="前週">
+                    aria-label="前週">
                 <ChevronLeftIcon class="w-5 h-5"/>
                 <span class="hidden xl:inline">前週</span>
-            </Link>
-            <Link href="/" preserve-state preserve-scroll class="btn btn-outline border-line text-ink">
+            </button>
+            <button type="button"
+                @click="goToWeek();"
+                class="btn btn-outline border-line text-ink">
                 <span>今週</span>
-            </Link>
+            </button>
             <input type="date"
                 @change="onChange($event)"
                 @keydown="onKeyDown()"
@@ -724,13 +736,13 @@ import { memo } from 'react';
                 class="field hidden md:block"
                 :min="page.props.selectableMinDate"
                 :max="page.props.selectableMaxDate"/>
-            <Link :href="`/?week=${nextWeek}`"
-                    preserve-state preserve-scroll
+            <button type="button"
+                    @click="goToWeek(nextWeek);"
                     class="btn btn-outline border-line text-ink"
                     aria-label="次週">
                 <ChevronRightIcon class="w-5 h-5"/>
                 <span class="hidden xl:inline">次週</span>
-            </Link>
+            </button>
         </div>
         <div class="flex items-center gap-2 md:justify-self-end ml-auto order-2 md:order-none">
             <!--PC用予約登録ボタン-->
@@ -756,9 +768,11 @@ import { memo } from 'react';
             </Link>
             <!--スマホ用週操作-->
             <div class="flex items-center gap-2 md:hidden">
-                <Link href="/" preserve-state preserve-scroll class="btn btn-outline border-line text-ink">
+                <button type="button"
+                        class="btn btn-outline border-line text-ink"
+                        @click="goToWeek()">
                     <span>今週</span>
-                </Link>
+                </button>
                 <div class="relative overflow-hidden md:hidden btn btn-outline border-line text-ink py-2">
                     <CalendarDaysIcon class="w-5 h-5"/>
                     <input type="date"
@@ -802,6 +816,8 @@ import { memo } from 'react';
             @click-date-header="onClickDateHeader"
             @add-memo="onClickAddMemo"
             @edit-memo="onClickEditMemo"
+            @click-prev-week="onClickPrevWeek"
+            @click-next-week="onClickNextWeek"
             v-model:selectedDate="mobileSelectedDate">
         </WeekGrid>
 

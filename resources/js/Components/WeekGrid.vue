@@ -1,7 +1,6 @@
 <script setup>
     //データ処理 JavaScript
-    import { computed, ref, watch } from 'vue';
-    import { Link } from "@inertiajs/vue3";
+    import { computed, watch } from 'vue';
 
     import { effective } from "@/Utils/effective.js"
     import { formatDate } from "@/Utils/formatDate.js"
@@ -46,6 +45,8 @@
             'click-date-header',
             'add-memo',
             'edit-memo',
+            'click-prev-week',
+            'click-next-week',
         ]);
 
     const selectedDate = defineModel('selectedDate');
@@ -190,6 +191,14 @@
 
     const onClickEditMemo = (memo) => {
         emit('edit-memo', memo);
+    }
+
+    const onClickPrevWeek = (week) => {
+        emit('click-prev-week', week);
+    }
+
+    const onClickNextWeek = (week) => {
+        emit('click-next-week', week);
     }
 
     //---------------------------------------スマホ用---------------------------------------------------------
@@ -354,13 +363,13 @@
         <!--スマホ用画面-->
         <div class="md:hidden pb-20 flex flex-col gap-2">
             <div class="grid grid-cols-[auto_repeat(7,1fr)_auto] sticky top-0 z-4 bg-surface pb-2">
-                <Link :href="`/?week=${prevWeek}`"
-                    preserve-state preserve-scroll
+                <button type="button"
                     class="btn-base px-2 text-ink h-full bg-surface"
                     :class="{ invisible: !prevWeek }"
+                    @click="onClickPrevWeek(prevWeek)"
                     aria-label="前週">
                     <ChevronLeftIcon class="w-5 h-5"/>
-                </Link>
+                </button>
                 <div v-for="day in days"
                     :key="day.date"
                     class="rounded-lg p-1">
@@ -380,13 +389,13 @@
                             <span v-else>{{ day.day }}</span>
                     </button>
                 </div>
-                <Link :href="`/?week=${nextWeek}`"
-                    preserve-state preserve-scroll
+                <button type="button"
                     class="btn-base px-2 text-ink h-full bg-surface"
                     :class="{ invisible: !nextWeek }"
+                    @click="onClickNextWeek(nextWeek)"
                     aria-label="次週">
                     <ChevronRightIcon class="w-5 h-5"/>
-            </Link>
+                </button>
             </div>
             <div v-if="selectedDay"
                 class="flex flex-col gap-2 px-2">
