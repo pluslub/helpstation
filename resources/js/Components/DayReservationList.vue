@@ -82,7 +82,7 @@
     <div class="flex flex-col gap-2">
         <div v-for="res in props.reservations ?? []" :key="res.id">
             <div :class="cardClass(res)"
-                class="p-1 grid grid-cols-[4.5rem_1fr] md:max-2xl:grid-cols-[minmax(0,1fr)_auto] gap-x-1 rounded-lg shadow-sm  max-md:grid-cols-[7rem_1fr_5rem]">
+                class="p-1 grid grid-cols-[4.5rem_1fr] md:max-2xl:grid-cols-[minmax(0,1fr)_auto] gap-x-1 rounded-lg shadow-sm max-md:grid-cols-[7rem_1fr_5rem]">
                 <!--利用者名-->
                 <div class="col-start-1 row-start-1 self-center">
                     <span class="marker px-1">{{ res.client.last_name }}</span>
@@ -92,7 +92,8 @@
                     <div class="flex items-center gap-1 max-2xl:contents">
                         <span class="flex-1 min-w-0 2xl:flex 2xl:items-center 2xl:gap-1 break-words md:max-2xl:col-span-2 md:max-2xl:row-start-2 md:max-2xl:line-clamp-3 max-2xl:leading-tight">
                             <span :title="res.support_type?.name ?? '削除済'"
-                                    class="min-w-0 2xl:truncate">
+                                    class="min-w-0 2xl:truncate"
+                                    :class="{'truncate max-2xl:inline-block max-2xl:max-w-[calc(100%-1rem)] max-2xl:align-bottom':isPrivateCar(res)}">
                                     {{ res.support_type?.name ?? '削除済'}}
                             </span>
                             <span v-if="isPrivateCar(res)"
@@ -155,13 +156,13 @@
                     <!--車両ラベル-->
                     <span class="flex items-center gap-0.5 md:max-2xl:row-start-3 md:max-2xl:col-start-2 md:max-2xl:justify-self-end">
                         <div v-if="!isPrivateCar(res) && !isNotUseCar(res)"
-                            class="badge font-bold"
+                            class="badge font-bold -my-0.5"
                             :title="res.vehicle?.name"
                             :class="res.vehicle_type_choice === 'care_vehicle' ? 'bg-care-vehicle-soft text-care-vehicle' : 'bg-company-car-soft text-company-car'">
                             {{ getVehicleTypeShortLabel(res.vehicle_type_choice) }}
                         </div>
                         <div v-if="res.vehicle_reassigned_flag"
-                            class="badge bg-reassigned text-white"
+                            class="badge bg-reassigned text-white -my-0.5"
                             title="配車変更">
                             <ArrowPathIcon class="w-4 h-4"/>
                         </div>

@@ -93,8 +93,7 @@
             <div v-if="form.errors.am_off" class="form-danger">{{ form.errors.am_off }}</div>
             <div v-if="form.errors.pm_off" class="form-danger">{{ form.errors.pm_off }}</div>
             <!--シフト時間入力欄-->
-            <!--終日休みなら時刻を入力できないようにする。
-                午前休・午後休なら時刻を空にできる-->
+            <!--終日休み以外は始業が必須、終業は空でもよい-->
             <fieldset class="min-w-0">
                 <legend class="sr-only">シフト時間</legend>
                 <label class="form-row">
@@ -111,7 +110,7 @@
         <!--ボタン群-->
         <div class="pb-2 flex justify-center gap-20">
             <button @click="onSubmit()"
-                    :disabled="form.processing"
+                    :disabled="form.processing || !form.isDirty"
                     class="btn btn-outline border-line bg-shift-medium text-ink">
                 <PaperAirplaneIcon class="w-5 h-5"/>変更
             </button>

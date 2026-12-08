@@ -26,16 +26,14 @@ class ShiftDetailUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'start_time' => ['nullable', Rule::requiredIf(fn() => !($this->boolean('am_off'))), 'date_format:H:i',  ],
-            'end_time' => ['nullable',
+            'start_time' => ['nullable',
                             Rule::requiredIf(
-                                fn() => !($this->boolean('pm_off'))),
-                                'date_format:H:i',
-                            Rule::when(
-                                fn() =>
-                                    !(($this->boolean('am_off')) && $this->boolean('pm_off'))
-                                    &&  $this->filled('start_time') &&  $this->filled('end_time'),
-                                'after:start_time')],
+                                fn() => !$this->isFullDayOff()),
+                                'date_format:H:i'],
+            'end_time' => ['nullable',
+                            Rule::when(fn() => !$this->isFullDayOff()
+                                                && $this->filled('start_time')
+                                                && $this->filled('end_time'), 'after:start_time'), 'date_format:H:i'],
             'am_off' => ['required', 'boolean'],
             'pm_off' => ['required', 'boolean']
         ];
@@ -52,10 +50,14 @@ class ShiftDetailUpdateRequest extends FormRequest
     public function attributes()
     {
         return [
-            'start_time' => '始業時間',
-            'end_time' => '終業時間',
+            'start_time' => '始業時刻',
+            'end_time' => '終業時刻',
             'am_off' => '午前休の選択',
             'pm_off' => '午後休の選択',
         ];
+    }
+
+    private function isFullDayOff() {
+        return $this->boolean('am_off') && $this->boolean('pm_off');
     }
 }

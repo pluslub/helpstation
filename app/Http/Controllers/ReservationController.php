@@ -12,6 +12,7 @@ use App\Models\Vehicle;
 use App\Models\Client;
 use App\Models\Staff;
 use App\Models\SupportType;
+use App\Models\Memo;
 use App\Http\Requests\ReservationIndexRequest;
 use App\Http\Requests\ReservationMonthRequest;
 use App\Http\Requests\ReservationStoreRequest;
@@ -42,6 +43,15 @@ class ReservationController extends Controller
         //staffテーブルはidとnameしか使わないので絞る
         return ShiftDetail::with('shift.staff:id,name')
                 ->whereBetween('date', [$start, $end])
+                ->get();                               //データベースに問い合わせる
+    }
+
+    private function getMemos(Carbon $start, Carbon $end){
+        return Memo::with('staff:id,name')
+                ->whereBetween('date', [$start, $end])
+                ->orderBy('date')   //日付順⇒開始時刻がありを先に⇒開始時刻順⇒登録順にならぶ
+                ->orderByRaw('start_time IS NULL')
+                ->orderBy('start_time')->orderBy('id')
                 ->get();                               //データベースに問い合わせる
     }
 
@@ -101,9 +111,13 @@ class ReservationController extends Controller
         //シフトの取得
         $shiftDetails = $this->getShifts($start, $end);
 
+        //メモの取得
+        $memos = $this->getMemos($start, $end);
+
         return Inertia::render('Reservations/Index', [  //index.vueにデータを送る。
             'reservations' => $reservations,
             'shiftDetails' => $shiftDetails,
+            'memos' => $memos,
             'weekStart' => $start->toDateString(),
             'prevWeek' => $start->copy()->subWeek()->toDateString(),
             'nextWeek' => $start->copy()->addWeek()->toDateString(),
@@ -133,9 +147,13 @@ class ReservationController extends Controller
         //シフトの取得
         $shiftDetails = $this->getShifts($start, $end);
 
+        //メモの取得
+        $memos = $this->getMemos($start, $end);
+
         return Inertia::render('Reservations/Monthly', [
             'reservations' => $reservations,
             'shiftDetails' => $shiftDetails,
+            'memos' => $memos,
             'month' => $base->format('Y-m'),
             'prevMonth' => $base->copy()->subMonthNoOverflow()->format('Y-m'),
             'nextMonth' => $base->copy()->addMonthNoOverflow()->format('Y-m'),
@@ -163,7 +181,6 @@ class ReservationController extends Controller
         //管理者が登録した場合は直接承認済みにする。
         $loginStaff = $service->getLoginStaff();
         $status = $loginStaff?->role === 'admin' ? 'approved' : 'provisional';
-
 
         //予約データにフォームから送られないデータを追加する。
         //status, vehicle_id, vehicle_reassigned_flag

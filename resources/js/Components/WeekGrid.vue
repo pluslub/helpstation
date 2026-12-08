@@ -10,6 +10,7 @@
 
     import DayReservationList from './DayReservationList.vue';
     import DayShiftInfo from './DayShiftInfo.vue';
+    import DayMemoList from './DayMemoList.vue';
 
     import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline';
 
@@ -18,9 +19,10 @@
         //絞り込み前の予約配列
         //reservationsの構造
         // reservations:Array：'client','supportType','vehicle','staffAssignments.staff'
-        allReservations: Array,
-        reservations: Array,    //絞り込み後の予約配列
-        shiftDetails: Array,
+        allReservations: { type: Array, default: () => []},
+        reservations: { type: Array, default: () => []},    //絞り込み後の予約配列
+        shiftDetails: { type: Array, default: () => []},
+        memos: { type: Array, default: () => []},
         weekStart: String,
         openedReservationId: Number,
         shiftClickableDate: String,
@@ -36,7 +38,17 @@
         readonly: { type: Boolean, default: false},
     });
 
-    const emit = defineEmits(['update', 'approve', 'view', 'click-shift', 'click-date-header']);
+    const emit = defineEmits([
+            'update',
+            'approve',
+            'view',
+            'click-shift',
+            'click-date-header',
+            'add-memo',
+            'edit-memo',
+        ]);
+
+    const selectedDate = defineModel('selectedDate');
 
     //------------------------------------------------関数-----------------------------------------------
 
@@ -131,6 +143,16 @@
         return {shiftMap, desiredOffNameMap, dayOffNameMap, privateCarMap};
     });
 
+    const memoByDay = computed(() => {
+        const memoMap = {};
+
+        for (const m of props.memos) {
+            const day = m.date.slice(0, 10);
+            (memoMap[day] ??= []).push(m);
+        }
+        return memoMap;
+    });
+
     const onClickDateHeader = (date) => {
         emit('click-date-header', date);
     }
@@ -147,8 +169,16 @@
         emit('view', res, rect);
     }
 
-    const onClickShift  = (date, shift ) => {
+    const onClickShift = (date, shift ) => {
         emit('click-shift', date, shift);
+    }
+
+    const onClickAddMemo = (date) => {
+        emit('add-memo', date);
+    }
+
+    const onClickEditMemo = (memo) => {
+        emit('edit-memo', memo);
     }
 
     //---------------------------------------スマホ用---------------------------------------------------------
@@ -158,12 +188,28 @@
         if(days.value.some(d => d.date === props.highlightedDate)) return props.highlightedDate;
         return days.value.some(d => d.date === today) ? today : props.weekStart;
     }
+    //最初に表示する日を入れる。一回だけ実行される。そのあとはindex.vueのrefを参照し続ける
+    if(!selectedDate.value){
+        selectedDate.value = getDefaultSelectedDate();
+    }
 
-    const selectedDate = ref(getDefaultSelectedDate());
     const selectedDay = computed(() => days.value.find(d => d.date === selectedDate.value))
     watch(() => props.weekStart, () => { selectedDate.value = getDefaultSelectedDate(); });
-    watch(() => props.highlightedDate, () => {if(props.highlightedDate && days.value.some(d => d.date === props.highlightedDate)) selectedDate.value = props.highlightedDate });
-    watch(() => props.pickedDate, () => {if(props.pickedDate && days.value.some(d => d.date === props.pickedDate)) selectedDate.value = props.pickedDate });
+    watch(() => props.highlightedDate, () => {
+        if(props.highlightedDate
+        && days.value.some(d =>
+            d.date === props.highlightedDate
+        )){
+            selectedDate.value = props.highlightedDate
+        }
+    });
+    watch(() => props.pickedDate, () => {
+        if(props.pickedDate
+            && days.value.some(d => d.date === props.pickedDate)
+        ){
+            selectedDate.value = props.pickedDate
+        }
+    });
 
     //シフトの要約を作る　勤務〇・休〇・希望休〇
     const shiftCountByDay = computed(() => {
@@ -180,6 +226,11 @@
         }
         return countByDay;
     });
+
+    const hasShiftOnWeek = computed(() => {
+        const shiftCountArray = Object.values(shiftCountByDay.value);
+        return shiftCountArray.some(s => s.total !== 0);
+    });
 </script>
 
 <!--
@@ -191,7 +242,7 @@
 <template>
     <div>
         <!--PC用画面　1024px以上で表示-->
-        <div class="hidden md:flex md:flex-col gap-2">
+        <div class="hidden md:flex md:flex-col gap-2 pb-2">
             <!-- 日付・シフト・休み情報 -->
             <div class="grid grid-cols-7 gap-2 px-2 py-1  sticky top-(--header-height) z-4 bg-surface shadow-sm font-bold">
                 <!-- computedされた日付配列を繰り返す（7回）各DOMを識別するために一意なkeyが必要 -->
@@ -212,11 +263,20 @@
                 シフト・休み情報
                 computedにより日付毎に分別されたシフト情報を取得する。
             -->
-             <details open class="group">
+             <details open class="group" v-if="hasShiftOnWeek">
                 <summary class="list-none cursor-pointer grid grid-cols-7 gap-2 px-2">
                     <div v-for="day in days"
                         :key="day.date"
-                        class="bg-shift-soft rounded-lg border-t-4 border-shift px-2 py-1 flex items-center gap-1 group-open:rounded-b-none"
+                        class="bg-shift-soft
+                            rounded-lg
+                            border-t-4
+                            border-shift
+                            px-2
+                            py-1
+                            flex
+                            items-center
+                            gap-1
+                            group-open:rounded-b-none"
                         :class="{ invisible: shiftCountByDay[day.date].total === 0 }">
                         <span class="text-xs text-ink-muted whitespace-nowrap">
                             出{{ shiftCountByDay[day.date].work }}・
@@ -224,15 +284,15 @@
                             希{{ shiftCountByDay[day.date].desiredOff }}
                         </span>
                         <ChevronDownIcon class="group-open:rotate-180 w-4 h-4 ml-auto "/>
-                </div>
+                    </div>
                 </summary>
 
                 <div class="grid grid-cols-7 gap-2 px-2">
                     <div v-for="day in days" :key="day.date" class="min-w-0">
                         <DayShiftInfo
-                            :shifts="shiftByDay.shiftMap[day.date]??[]"
-                            :desiredOffs ="shiftByDay.desiredOffNameMap[day.date]??[]"
-                            :dayOffs ="shiftByDay.dayOffNameMap[day.date]??[]"
+                            :shifts="shiftByDay.shiftMap[day.date] ?? []"
+                            :desiredOffs ="shiftByDay.desiredOffNameMap[day.date] ?? []"
+                            :dayOffs ="shiftByDay.dayOffNameMap[day.date] ?? []"
                             :privateCars = "shiftByDay.privateCarMap"
                             :allReservations="props.allReservations"
                             :openedReservationId="openedReservationId"
@@ -249,12 +309,25 @@
                 </div>
             </details>
 
+            <!-- メモカード -->
+            <div class="grid grid-cols-7 gap-2 px-2">
+                <div v-for="day in days" :key="day.date" class="flex flex-col gap-2 min-w-0">
+                    <DayMemoList
+                        :memos="memoByDay[day.date] ?? []"
+                        :readonly="readonly"
+                        @add-memo="onClickAddMemo(day.date)"
+                        @edit-memo="onClickEditMemo"
+                    >
+                    </DayMemoList>
+                </div>
+            </div>
+
             <!-- 予約カード -->
             <div class="grid grid-cols-7 gap-2 px-2">
                 <div v-for="day in days" :key="day.date" class="flex flex-col gap-2 min-w-0" data-day-column>
                             <!--カードを装飾する。選択されている予約：オレンジ、同じ時間帯の予約：ピンク-->
                     <DayReservationList
-                        :reservations="reservationsByDay[day.date]??[]"
+                        :reservations="reservationsByDay[day.date] ?? []"
                         :openedReservationId="openedReservationId"
                         :highlighted-date="highlightedDate"
                         :highlighted-time="highlightedTime"
@@ -267,7 +340,7 @@
             </div>
         </div>
         <!--スマホ用画面-->
-        <div class="md:hidden pb-20">
+        <div class="md:hidden pb-20 flex flex-col gap-2">
             <div class="grid grid-cols-[auto_repeat(7,1fr)_auto] sticky top-0 z-4 bg-surface pb-2">
                 <Link :href="`/?week=${prevWeek}`"
                     preserve-state preserve-scroll
@@ -305,18 +378,35 @@
             </div>
             <div v-if="selectedDay"
                 class="flex flex-col gap-2 px-2">
-                <details class="group">
-                    <summary class="list-none cursor-pointer flex items-center relative justify-center  gap-1 bg-shift-soft rounded-lg border-t-4 border-shift px-2 py-1 group-open:rounded-b-none">
+                <!-- シフトカード -->
+                <details v-if="shiftCountByDay[selectedDay?.date]?.total !== 0"
+                        class="group">
+                    <summary class="list-none
+                        cursor-pointer
+                        flex
+                        items-center
+                        relative
+                        justify-center
+                        gap-1
+                        bg-shift-soft
+                        rounded-lg
+                        border-t-4
+                        border-shift
+                        px-2
+                        py-1
+                        group-open:rounded-b-none">
                         <span class="text-xs text-ink-muted">
                             出勤{{ shiftCountByDay[selectedDay.date].work }}・
                             休暇{{ shiftCountByDay[selectedDay.date].dayOff }}・
                             希望休{{ shiftCountByDay[selectedDay.date].desiredOff }}
                         </span>
-                        <ChevronDownIcon class="group-open:rotate-180 w-4 h-4 absolute right-2"/></summary>
+                        <ChevronDownIcon class="group-open:rotate-180 w-4 h-4 absolute right-2"/>
+                    </summary>
+
                     <DayShiftInfo
-                        :shifts="shiftByDay.shiftMap[selectedDay?.date]??[]"
-                        :desiredOffs ="shiftByDay.desiredOffNameMap[selectedDay?.date]??[]"
-                        :dayOffs ="shiftByDay.dayOffNameMap[selectedDay?.date]??[]"
+                        :shifts="shiftByDay.shiftMap[selectedDay?.date] ?? []"
+                        :desiredOffs ="shiftByDay.desiredOffNameMap[selectedDay?.date] ?? []"
+                        :dayOffs ="shiftByDay.dayOffNameMap[selectedDay?.date] ?? []"
                         :privateCars = "shiftByDay.privateCarMap"
                         :allReservations="props.allReservations"
                         :openedReservationId="openedReservationId"
@@ -330,9 +420,19 @@
                         attached >
                     </DayShiftInfo>
                 </details>
+                <!-- メモカード -->
+                <div>
+                    <DayMemoList
+                        :memos="memoByDay[selectedDay?.date] ?? []"
+                        :readonly="readonly"
+                        @add-memo="onClickAddMemo(selectedDay.date)"
+                        @edit-memo="onClickEditMemo">
+                    </DayMemoList>
+                </div>
+                <!-- 予約カード -->
                 <div data-day-column>
                     <DayReservationList
-                        :reservations="reservationsByDay[selectedDay?.date]??[]"
+                        :reservations="reservationsByDay[selectedDay?.date] ?? []"
                         :openedReservationId="openedReservationId"
                         :highlighted-date="highlightedDate"
                         :highlighted-time="highlightedTime"

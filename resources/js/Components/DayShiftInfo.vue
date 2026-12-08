@@ -5,6 +5,7 @@
     import { overlapTime } from '@/Utils/timeRange.js'
     import { getWorkTime } from '@/Utils/workTime.js'
     import { formatTime } from '@/Utils/formatTime.js'
+    import { isProvisionalShift } from "@/Utils/isProvisional.js"
     import { ArrowPathIcon } from '@heroicons/vue/16/solid';
 
     const props = defineProps({
@@ -50,9 +51,9 @@
         if(!props.highlightedTime) return false;
         if(day.date !== props.highlightedDate) return false;
 
-        const workTime = getWorkTime(shift, page.props.amOffWorkStartTime, page.props.pmOffWorkEndTime)
+        const workTime = getWorkTime(shift)
         const workStartTime = workTime.start;
-        const workEndTime = workTime.end;
+        const workEndTime = workTime.end || '23:59';
 
         // 入力の時間（終了が空なら開始と同じ）
         const inputStartTime = props.highlightedTime.start_time;
@@ -72,7 +73,7 @@
     }
 
     const showWorkTime = (shift) => {
-        const workTime = getWorkTime(shift, page.props.amOffWorkStartTime, page.props.pmOffWorkEndTime);
+        const workTime = getWorkTime(shift);
         return {start: formatTime(workTime.start), end: formatTime(workTime.end)};
     }
 
@@ -115,17 +116,18 @@
                     @click="onClickShift(day.date, shift)"
                     :disabled="!clickableShiftByDay(day)"
                     :class="{   'cursor-pointer hover:bg-reservation-soft' : clickableShiftByDay(day),
-                                'bg-highlight-soft' : isAvailableShift(shift, day) }">
+                                'bg-highlight-soft' : isAvailableShift(shift, day),
+                                'bg-provisional-soft' : isProvisionalShift(shift)}">
                 <span :title="shift.name" class="truncate min-w-0 pr-0.5">{{ shift.name }}</span>
                 <span class="contents md:max-xl:flex md:max-xl:col-span-2 md:max-xl:row-start-2 justify-center">
-                    <span class="text-xs flex items-center justify-end gap-1 tabular-nums whitespace-nowrap">
+                    <span class="text-xs flex items-center justify-end gap-1 tabular-nums whitespace-nowrap md:max-xl:min-w-[calc(6ch+1rem)]">
                         <span :class="{ 'invisible' : !checkUsePrivateCar(shift, day)?.start }"
                             title="私用車(直行)"
                             class="rounded-full bg-ink w-2 h-2 shrink-0">
                         </span>
                         <span class="text-xs tabular-nums">{{ shift.displayTime.start }}-</span>
                     </span>
-                    <span class="flex items-center gap-1">
+                    <span class="flex items-center gap-1 md:max-xl:min-w-[calc(6ch+1rem)]">
                         <span class="text-xs tabular-nums">{{ shift.displayTime.end }}</span>
                         <!--小サイズモニタ用の直帰マーク-->
                         <span :class="{ 'invisible' : !checkUsePrivateCar(shift, day)?.end }"
@@ -193,14 +195,18 @@
             <div v-if="props.desiredOffs?.length > 0" class="flex items-start">
                 <span class="shrink-0">希望休：</span>
                 <div class="flex flex-wrap gap-x-3 gap-y-0.5 flex-1 min-w-0">
-                    <span v-for="(desiredOffStaff, index) in props.desiredOffs ?? []" :key="desiredOffStaff.id"
-                            class="flex items-center gap-1">
+                    <button type="button"
+                            v-for="(desiredOffStaff, index) in props.desiredOffs ?? []" :key="desiredOffStaff.id"
+                            class="flex items-center gap-1 rounded"
+                            :class="{ 'cursor-pointer hover:bg-reservation-soft' : clickableDayOff }"
+                            :disabled="!clickableDayOff"
+                            @click="onClickShift(day.date, desiredOffStaff)">
                         <span class="whitespace-nowrap">{{ desiredOffStaff.name }}</span>
                         <span v-if="desiredOffStaff.amOff && !desiredOffStaff.pmOff"
                                 class="badge bg-rest text-rest-soft text-xs">AM</span>
                         <span v-if="!desiredOffStaff.amOff && desiredOffStaff.pmOff"
                                 class="badge bg-rest text-rest-soft text-xs">PM</span>
-                    </span>
+                    </button>
                 </div>
             </div>
         </div>

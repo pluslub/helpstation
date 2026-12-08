@@ -19,6 +19,8 @@
     import { isPcWidth } from "@/Utils/isPcWidth.js"
     import { PaperAirplaneIcon, XMarkIcon, TrashIcon } from '@heroicons/vue/24/outline';
 
+    import StaffPicker from './StaffPicker.vue';
+
     //--------------------------------------------変数-------------------------------------------
     const page = usePage();
 
@@ -36,7 +38,6 @@
     const popupPositionTop = defineModel('popupPositionTop');
 
     const popup = ref(null);
-    const addStaffId = ref(null);
     const clientSearchText = ref('');
     const isClientListOpen = ref(false);
     const activeClientIndex = ref(-1) ;
@@ -44,7 +45,6 @@
 
     let popupGapTop = null;
     let popupGapLeft = null;
-    let isSelectingStaffByKey = false;
 
     const emit = defineEmits(['close', 'submit', 'clear', 'destroy', 'moveWeek']);
     const onClose = () =>{
@@ -102,14 +102,6 @@
         targetElement?.scrollIntoView({ block: 'nearest' });
     }, { flush: 'post' });
 
-    const selectedStaffs = computed(() => {
-        return props.formStaff.filter((s) => props.form.staff_ids.includes(s.id));
-    });
-
-    const unselectedStaffs = computed(() => {
-        return props.formStaff.filter((s) => !props.form.staff_ids.includes(s.id));
-    });
-
     //利用者テキストボックスに入力があったら、利用者名か利用者ふりがなが一致する利用者のみの配列に変換する。
     const filteredClients = computed(() => {
         if(!clientSearchText.value) return props.formClients;
@@ -154,39 +146,6 @@
         if(e.isComposing) return;
 
         onClose();
-    }
-
-    const onKeydownStaff = (e) =>{
-        if(e.key === 'Enter' || e.key === 'Tab') return;
-
-        isSelectingStaffByKey = true;
-    }
-
-    const onKeydownEnterStaff = (e) =>{
-        if(!addStaffId.value) return;
-
-        props.form.staff_ids.push(addStaffId.value);
-        addStaffId.value = null;
-
-        isSelectingStaffByKey = false;
-        e.stopPropagation();    //onEnterを動かさない
-    }
-
-    const onBlurStaff = () =>{
-        isSelectingStaffByKey = false;
-        addStaffId.value = null;
-    }
-
-    const onSelectedStaff = () =>{
-        if(!addStaffId.value) return;
-        if(isSelectingStaffByKey) return;
-
-        props.form.staff_ids.push(addStaffId.value);
-        addStaffId.value = null;
-    }
-
-    const onUnselectStaff = (unselectedStaffId) =>{
-        props.form.staff_ids = props.form.staff_ids.filter((id) => id !== unselectedStaffId);
     }
 
     //エンターキーを押したら次の入力欄へ遷移するように
@@ -319,7 +278,7 @@
                 <div v-if="form.errors.end_time" class="form-danger">{{ form.errors.end_time }}</div>
                 <div>
                     <label class="form-row">
-                        <span>利用者氏名</span>
+                        <span>利用者</span>
                         <input type="text"
                                 v-model="clientSearchText"
                                 v-if="popupMode === 'create'"
@@ -353,36 +312,8 @@
                         </div>
                     </div>
                 </div>
-                <fieldset class="min-w-0">
-                    <legend class="sr-only">担当者</legend>
-                    <div class="form-row">
-                        <span>担当者</span>
-                        <div class="flex flex-col gap-1">
-                            <div v-if="selectedStaffs.length > 0" class="flex flex-wrap gap-1">
-                                <span v-for="s in selectedStaffs" :key="s.id" class="badge bg-reservation-medium text-ink px-2">
-                                    {{ s.name }}
-                                    <button type="button"
-                                        v-if="popupMode!=='view'"
-                                        @click="onUnselectStaff(s.id)"
-                                        :aria-label="`${s.name}を外す`">
-                                        <XMarkIcon class="w-4 h-4"/>
-                                    </button>
-                                </span>
-                            </div>
-                            <select v-model="addStaffId"
-                                    v-if="popupMode!=='view'"
-                                    @change="onSelectedStaff()"
-                                    @keydown="onKeydownStaff"
-                                    @keydown.enter="onKeydownEnterStaff"
-                                    @blur="onBlurStaff"
-                                    class="field max-w-full">
-                                <option :value="null">担当者を選択</option>
-                                <option v-for="s in unselectedStaffs" :key="s.id" :value="s.id">{{ s.name }}</option>
-                            </select>
-                        </div>
-                    </div>
-                </fieldset>
-
+                <!-- 担当者選択 -->
+                <StaffPicker v-model="form.staff_ids" :formStaff="formStaff" :readonly="popupMode === 'view'"/>
                 <label class="form-row">
                     <span>支援内容</span>
                     <select v-model="form.support_type_id" class="field max-w-full">
