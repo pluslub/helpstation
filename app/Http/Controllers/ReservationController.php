@@ -34,7 +34,9 @@ class ReservationController extends Controller
                     'client','supportType','vehicle','staffAssignments.staff'
                 ])
                 ->whereBetween('date', [$start, $end])      //date列で日曜日から土曜日だけに絞る
-                ->orderBy('date')->orderBy('start_time')    //date列→start_time列で並べ替え
+                ->orderBy('date')
+                ->orderBy('start_time')    //date列→start_time列→id列で並べ替え
+                ->orderBy('id')
                 ->get();                                    //データベースに問い合わせる
     }
 

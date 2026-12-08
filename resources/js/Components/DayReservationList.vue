@@ -19,6 +19,7 @@
         highlightedDate: String,
         highlightedTime: Object,
         readonly: { type: Boolean, default: false},
+        reservationNumberMap: { type: Object, default: () => ({}) }
     });
 
     const emit = defineEmits(['update', 'approve', 'view']);
@@ -82,7 +83,25 @@
     <div class="flex flex-col gap-2">
         <div v-for="res in props.reservations ?? []" :key="res.id">
             <div :class="cardClass(res)"
-                class="p-1 grid grid-cols-[4.5rem_1fr] md:max-2xl:grid-cols-[minmax(0,1fr)_auto] gap-x-1 rounded-lg shadow-sm max-md:grid-cols-[7rem_1fr_5rem]">
+                class="relative
+                    p-1
+                    grid
+                    grid-cols-[4.5rem_1fr]
+                    gap-x-1
+                    rounded-lg
+                    shadow-sm
+                    md:max-2xl:grid-cols-[minmax(0,1fr)_auto]
+                    md:max-2xl:pb-3
+                    max-md:grid-cols-[7rem_1fr_5rem]">
+                <!--番号-->
+                <span class="absolute
+                    bottom-0.5
+                    right-0.5
+                    text-[12px]
+                    leading-none
+                    text-ink-muted">
+                    {{ props.reservationNumberMap[res.id] }}
+                </span>
                 <!--利用者名-->
                 <div class="col-start-1 row-start-1 self-center">
                     <span class="marker px-1">{{ res.client.last_name }}</span>
@@ -107,25 +126,36 @@
                         </span>
 
                         <!-- 予約操作ボタン -->
-                        <div class="flex shrink-0 gap-1 max-md:gap-3 max-md:col-start-3 max-md:row-start-1 max-md:row-span-2 max-md:justify-self-end md:max-2xl:col-start-2 md:max-2xl:row-start-1 md:max-2xl:justify-self-end">
+                        <div class="flex
+                            shrink-0
+                            gap-1
+                            max-md:self-start
+                            max-md:gap-3
+                            max-md:col-start-3
+                            max-md:row-start-1
+                            max-md:row-span-2
+                            max-md:justify-self-end
+                            md:max-2xl:col-start-2
+                            md:max-2xl:row-start-1
+                            md:max-2xl:justify-self-end">
                             <button title="仮登録"
                                     v-if="isProvisional(res)"
                                     :disabled="!page.props.auth.isAdmin || props.readonly"
                                     @click="onClickApproveButton(res)"
                                     class="btn btn-outline border-line bg-reservation-soft text-provisional p-1.5 max-md:p-2">
-                                    <ClockIcon class="h-4 w-4 stroke-2 max-md:w-5 max-md:h-5"/>
+                                    <ClockIcon class="h-4 w-4 stroke-2"/>
                             </button>
                             <button title="編集"
                                 v-if="page.props.auth.isAdmin && !props.readonly"
                                 @click="onClickUpdateButton(res, $event)"
                                 class="btn btn-outline border-line p-1.5 max-md:p-2">
-                                <PencilIcon class="h-4 w-4 stroke-2 max-md:w-5 max-md:h-5"/>
+                                <PencilIcon class="h-4 w-4 stroke-2"/>
                             </button>
                             <button title="閲覧"
                                 v-if="!page.props.auth.isAdmin && !props.readonly"
                                 @click="onClickViewButton(res, $event)"
                                 class="btn btn-outline border-line p-1.5 max-md:p-2">
-                                <EyeIcon class="h-4 w-4 stroke-2 max-md:w-5 max-md:h-5"/>
+                                <EyeIcon class="h-4 w-4 stroke-2"/>
                             </button>
                         </div>
                     </div>

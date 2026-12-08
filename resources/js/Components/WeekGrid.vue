@@ -108,6 +108,17 @@
         return reservationsByDay;
     });
 
+    const reservationNumberMap = computed(() => {
+        const numberMap = {};
+        const countByDay = {};
+        for (const r of props.allReservations) {
+            const day = r.date.slice(0, 10);    //yyyy-MM-ddに変換
+            countByDay[day] = (countByDay[day] ?? 0) + 1;
+            numberMap[r.id] = countByDay[day];
+        }
+        return numberMap;
+    });
+
     //シフト情報を取得して日付毎に格納
     const shiftByDay = computed(() => {
         const shiftMap = {};
@@ -332,6 +343,7 @@
                         :highlighted-date="highlightedDate"
                         :highlighted-time="highlightedTime"
                         :readonly="readonly"
+                        :reservationNumberMap="reservationNumberMap"
                         @update="onUpdateReservation"
                         @approve="onApproveReservation"
                         @view="onViewReservation">
@@ -437,6 +449,7 @@
                         :highlighted-date="highlightedDate"
                         :highlighted-time="highlightedTime"
                         :readonly="readonly"
+                        :reservationNumberMap="reservationNumberMap"
                         @update="onUpdateReservation"
                         @approve="onApproveReservation"
                         @view="onViewReservation">

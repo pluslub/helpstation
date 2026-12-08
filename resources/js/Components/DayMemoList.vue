@@ -36,7 +36,7 @@
 <template>
     <div class="flex flex-col gap-2">
         <div v-if="props.memos.length > 0" class="flex flex-col gap-2">
-            <div v-for="m in props.memos"
+            <div v-for="(m, index) in props.memos"
                 :key="m.id"
                 class="grid
                     grid-cols-[4.5rem_minmax(0,1fr)_auto]
@@ -46,7 +46,18 @@
                     p-1
                     gap-x-1
                     max-md:grid-cols-[7rem_1fr_auto]
-                    md:max-2xl:grid-cols-[minmax(0,1fr)_auto]">
+                    md:max-2xl:grid-cols-[minmax(0,1fr)_auto]
+                    relative"
+                :class="{ 'pb-3': !(m.staff.length > 0 || m.start_time || m.end_time) }">
+                <!--カード番号-->
+                <span class="absolute
+                    text-memo
+                    bottom-0.5
+                    right-0.5
+                    text-[12px]
+                    leading-none">
+                    {{ index+1 }}
+                </span>
                 <span class="col-start-1
                         row-start-1
                         col-span-2
