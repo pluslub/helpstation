@@ -123,12 +123,12 @@
             <Link
                 :href="`/reservations/monthly/?month=${prevMonth}`"
                 preserve-state preserve-scroll
-                class="btn bg-neutral text-ink">
+                class="btn btn-outline border-line text-ink">
                 <ChevronLeftIcon class="w-5 h-5"/>先月</Link>
             <Link
                 href="/reservations/monthly/"
                 preserve-state preserve-scroll
-                class="btn bg-neutral text-ink">今月</Link>
+                class="btn btn-outline border-line text-ink">今月</Link>
             <input type="month"
                 @change="onDateChange($event)"
                 @keydown="onKeyDownOnInputDate()"
@@ -140,7 +140,7 @@
             <Link
                 :href="`/reservations/monthly/?month=${nextMonth}`"
                 preserve-state preserve-scroll
-                class="btn bg-neutral text-ink">
+                class="btn btn-outline border-line text-ink">
                 来月<ChevronRightIcon class="w-5 h-5"/></Link>
         </div>
         <div class="flex items-center gap-2 lg:justify-self-end">

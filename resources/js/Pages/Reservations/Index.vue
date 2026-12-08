@@ -740,8 +740,8 @@ import { memo } from 'react';
                     @click="goToWeek(nextWeek);"
                     class="btn btn-outline border-line text-ink"
                     aria-label="次週">
-                <ChevronRightIcon class="w-5 h-5"/>
                 <span class="hidden xl:inline">次週</span>
+                <ChevronRightIcon class="w-5 h-5"/>
             </button>
         </div>
         <div class="flex items-center gap-2 md:justify-self-end ml-auto order-2 md:order-none">
