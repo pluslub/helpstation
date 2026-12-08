@@ -38,12 +38,14 @@
         readonly: { type: Boolean, default: false},
     });
 
-    const emit = defineEmits(['update',
+    const emit = defineEmits([
+            'update',
             'approve',
             'view',
             'click-shift',
             'click-date-header',
             'add-memo',
+            'edit-memo',
         ]);
 
     //------------------------------------------------関数-----------------------------------------------
@@ -173,6 +175,10 @@
         emit('add-memo', date);
     }
 
+    const onClickEditMemo = (memo) => {
+        emit('edit-memo', memo);
+    }
+
     //---------------------------------------スマホ用---------------------------------------------------------
     const getDefaultSelectedDate = () =>{
         //選択した日付が表示している週の範囲にあればそれを返す。
@@ -201,6 +207,11 @@
             countByDay[selectedDate] = {work: shiftCount, dayOff: dayoffCount, desiredOff: desiredOffCount, total: total};
         }
         return countByDay;
+    });
+
+    const hasShiftOnWeek = computed(() => {
+        const shiftCountArray = Object.values(shiftCountByDay.value);
+        return shiftCountArray.some(s => s.total !== 0);
     });
 </script>
 
@@ -234,11 +245,20 @@
                 シフト・休み情報
                 computedにより日付毎に分別されたシフト情報を取得する。
             -->
-             <details open class="group">
+             <details open class="group" v-if="hasShiftOnWeek">
                 <summary class="list-none cursor-pointer grid grid-cols-7 gap-2 px-2">
                     <div v-for="day in days"
                         :key="day.date"
-                        class="bg-shift-soft rounded-lg border-t-4 border-shift px-2 py-1 flex items-center gap-1 group-open:rounded-b-none"
+                        class="bg-shift-soft
+                            rounded-lg
+                            border-t-4
+                            border-shift
+                            px-2
+                            py-1
+                            flex
+                            items-center
+                            gap-1
+                            group-open:rounded-b-none"
                         :class="{ invisible: shiftCountByDay[day.date].total === 0 }">
                         <span class="text-xs text-ink-muted whitespace-nowrap">
                             出{{ shiftCountByDay[day.date].work }}・
@@ -246,7 +266,7 @@
                             希{{ shiftCountByDay[day.date].desiredOff }}
                         </span>
                         <ChevronDownIcon class="group-open:rotate-180 w-4 h-4 ml-auto "/>
-                </div>
+                    </div>
                 </summary>
 
                 <div class="grid grid-cols-7 gap-2 px-2">
@@ -278,6 +298,7 @@
                         :memos="memoByDay[day.date] ?? []"
                         :readonly="readonly"
                         @add-memo="onClickAddMemo(day.date)"
+                        @edit-memo="onClickEditMemo"
                     >
                     </DayMemoList>
                 </div>
@@ -301,7 +322,7 @@
             </div>
         </div>
         <!--スマホ用画面-->
-        <div class="md:hidden pb-20">
+        <div class="md:hidden pb-20 flex flex-col gap-2">
             <div class="grid grid-cols-[auto_repeat(7,1fr)_auto] sticky top-0 z-4 bg-surface pb-2">
                 <Link :href="`/?week=${prevWeek}`"
                     preserve-state preserve-scroll
@@ -340,8 +361,22 @@
             <div v-if="selectedDay"
                 class="flex flex-col gap-2 px-2">
                 <!-- シフトカード -->
-                <details class="group">
-                    <summary class="list-none cursor-pointer flex items-center relative justify-center  gap-1 bg-shift-soft rounded-lg border-t-4 border-shift px-2 py-1 group-open:rounded-b-none">
+                <details v-if="shiftCountByDay[selectedDay?.date]?.total !== 0"
+                        class="group">
+                    <summary class="list-none
+                        cursor-pointer
+                        flex
+                        items-center
+                        relative
+                        justify-center
+                        gap-1
+                        bg-shift-soft
+                        rounded-lg
+                        border-t-4
+                        border-shift
+                        px-2
+                        py-1
+                        group-open:rounded-b-none">
                         <span class="text-xs text-ink-muted">
                             出勤{{ shiftCountByDay[selectedDay.date].work }}・
                             休暇{{ shiftCountByDay[selectedDay.date].dayOff }}・
@@ -373,7 +408,7 @@
                         :memos="memoByDay[selectedDay?.date] ?? []"
                         :readonly="readonly"
                         @add-memo="onClickAddMemo(selectedDay.date)"
-                    >
+                        @edit-memo="onClickEditMemo">
                     </DayMemoList>
                 </div>
                 <!-- 予約カード -->

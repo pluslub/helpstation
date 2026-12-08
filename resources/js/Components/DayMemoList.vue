@@ -1,5 +1,5 @@
 <script setup>
-    import { PlusIcon } from '@heroicons/vue/24/outline';
+    import { PlusIcon, PencilIcon } from '@heroicons/vue/24/outline';
 
     const props = defineProps({
         memos: { type: Array, default: () => []},
@@ -7,9 +7,12 @@
         readonly: { type: Boolean, default: false},
     });
 
-    const emit = defineEmits(['add-memo']);
+    const emit = defineEmits(['add-memo', 'edit-memo']);
     const onClickAddMemo = () => {
         emit('add-memo');
+    }
+    const onClickEditMemo = (m) => {
+        emit('edit-memo', m);
     }
 
     const formatMemoTime = (m) => {
@@ -31,34 +34,43 @@
 </script>
 
 <template>
-    <div>
-        <div v-if="!props.readonly">
-            <button @click="onClickAddMemo()"
-                    class="btn bg-surface p-1 max-md:p-2"
-                    title="メモを追加">
-                <PlusIcon class="w-5 h-5"/>
-            </button>
-        </div>
+    <div class="flex flex-col gap-2">
         <div v-if="props.memos.length > 0" class="flex flex-col gap-2">
             <div v-for="m in props.memos"
                 :key="m.id"
                 class="grid
-                    grid-cols-[4.5rem_1fr]
+                    grid-cols-[4.5rem_1fr_auto]
                     border-l-4 border-memo
                     bg-memo-soft rounded-lg
                     shadow-sm
                     p-1
                     gap-x-1
                     gap-y-2
-                    max-md:grid-cols-[7rem_1fr]
+                    max-md:grid-cols-[7rem_1fr_auto]
                     md:max-2xl:grid-cols-[minmax(0,1fr)_auto]">
                 <span class="col-start-1
                         row-start-1
                         col-span-2
+                        md:max-2xl:col-span-1
                         break-words
                         line-clamp-3
-                        min-w-0">
+                        min-w-0"
+                    :title="m.content" >
                     {{ m.content }}</span>
+                <button @click="onClickEditMemo(m)"
+                    v-if="!props.readonly"
+                        class="btn
+                        btn-outline
+                        border-line
+                        p-1.5
+                        max-md:p-2
+                        row-start-1
+                        col-start-3
+                        max-md:row-span-2
+                        self-start"
+                    title="メモを変更">
+                    <PencilIcon class="h-4 w-4 stroke-2"/>
+                </button>
                 <div v-if="m.staff.length > 0"
                     class="grid
                         grid-cols-2
@@ -86,6 +98,22 @@
                         md:max-2xl:col-span-2">
                     {{ formatMemoTime(m) }}</span>
             </div>
+        </div>
+        <div v-if="!props.readonly">
+            <button @click="onClickAddMemo()"
+                    class="btn
+                        rounded-lg
+                        bg-memo-soft
+                        border
+                        border-dashed
+                        border-memo
+                        text-ink-muted
+                        w-full
+                        p-1
+                        max-md:p-2"
+                    title="メモを追加">
+                <PlusIcon class="w-5 h-5"/>
+            </button>
         </div>
     </div>
 </template>

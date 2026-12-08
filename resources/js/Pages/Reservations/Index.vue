@@ -19,9 +19,9 @@
     import { sliceTime } from "@/Utils/timeRange.js"
     import { isPcWidth } from "@/Utils/isPcWidth.js"
 
-
     //Heroicons
     import { PlusIcon, ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon } from '@heroicons/vue/24/outline';
+import { memo } from 'react';
 
     const page = usePage();
 
@@ -79,6 +79,15 @@
         content: '',
     });
 
+    //メモ変更画面
+    const memoUpdateForm = useForm({
+        date: '',
+        start_time: '',
+        end_time: '',
+        staff_ids: [],
+        content: '',
+    });
+
     const { filterId, filterType, filteredReservations, clientOptions, staffOptions } = useReservationFilter(props);
 
     //予約入力ポップアップの幅
@@ -100,6 +109,7 @@
 
     const selectReservation = ref(null);
     const selectedShift = ref(null);
+    const selectedMemo = ref(null);
 
     const popupPositionLeft = ref(null);
     const popupPositionTop = ref(null);
@@ -112,6 +122,7 @@
 
     //メモを表示するか
     const showMemoPopup = ref(false);
+    const popupMemoMode = ref(null);
 
     //--------------------------------------------関数-------------------------------------------
     const setValue = (res) =>{
@@ -204,15 +215,27 @@
         shiftEditForm.defaults();
     }
 
+    const setValueToMemoUpdateForm = (memo) =>{
+        memoUpdateForm.date = memo.date ? memo.date.slice(0, 10) : "";
+        memoUpdateForm.start_time = memo.start_time ? memo.start_time.slice(0, 5) : "";
+        memoUpdateForm.end_time = memo.end_time ? memo.end_time.slice(0, 5) : "";
+        memoUpdateForm.staff_ids = memo.staff.map(s => s.id);
+        memoUpdateForm.content = memo.content;
+        memoUpdateForm.defaults();
+    }
+
     // 予約入力ポップアップの内容を空にする
     // 新規予約専用
     const resetReservationForm = () =>{
         reservationForm.reset();
         reservationForm.clearErrors();
 
-        const date = getDefaultReservationDate();
-        reservationForm.date = date;
-        autofillDate.value = date;
+        autofillDate.value = null;
+    }
+
+    const resetMemoEditForm = () =>{
+        memoEditForm.reset();
+        memoEditForm.clearErrors();
     }
 
     //--------------------------------------------computed関数-------------------------------------------
@@ -279,23 +302,19 @@
         return popupMode.value === 'create' ? reservationForm : reservationUpdateForm;
     })
 
+    const activeMemoForm = computed(() => {
+        return popupMemoMode.value === 'create' ? memoEditForm : memoUpdateForm;
+    })
+
     //-----------------------------------------------event----------------------------------------------
     /**
      * 予約入力ポップアップを表示するときの処理
-     * 今日が表示中の週に入っていれば今日
-     * 入っていなければ（前の週や次の週を表示中なら）その週の日曜日（weekStart）
+     * 日付は自動入力しない（誤操作対策）
      */
     const onClickEntryButton = (e) =>{
         //予約変更中ならメッセージを出す
         if(checkClosePopup()){
             return;
-        }
-
-        //予約入力ポップアップを開いたときに、日付が空か自動入力の場合は、初期値を入力する。
-        if(!reservationForm.date || reservationForm.date === autofillDate.value){
-            const date = getDefaultReservationDate();
-            reservationForm.date = date;    //予約入力ポップアップに日付の初期値を送る。
-            autofillDate.value = date;      //自動入力の場合に他の日付に切り替えられるように記憶する。
         }
 
         //押したボタンの位置を取得してポップアップの位置を調整
@@ -539,28 +558,91 @@
             return;
         }
 
-        //メモ編集画面を開く
+        //メモ追加画面を開く
         memoEditForm.clearErrors();
         memoEditForm.reset();
+
+        selectedMemo.value = null;
         memoEditForm.date = date;
 
+        popupMemoMode.value = 'create';
+        showPopup.value = false;
+        showShiftPopup.value = false;
+        showMemoPopup.value = true;
+    }
+
+    const onClickEditMemo = (m) =>{
+        if(checkClosePopup()){
+            return;
+        }
+
+        //メモ編集画面を開く
+        memoUpdateForm.clearErrors();
+        selectedMemo.value = m;
+        setValueToMemoUpdateForm(m);
+
+        popupMemoMode.value = 'update';
         showPopup.value = false;
         showShiftPopup.value = false;
         showMemoPopup.value = true;
     }
 
     const onSubmitMemoFormPopup = () =>{
-        memoEditForm.post(`/memos`, {
+        if(popupMemoMode.value === 'create'){
+            memoEditForm.post(`/memos`, {
+                preserveState: true,
+                preserveScroll: true,
+                onSuccess: () =>{
+                    closePopup();
+                    resetMemoEditForm();
+                },
+            });
+        }else if(popupMemoMode.value === 'update'){
+            memoUpdateForm.put(`/memos/${selectedMemo.value.id}`, {
+                preserveState: true,
+                preserveScroll: true,
+                onSuccess: () =>{
+                    closePopup();
+                },
+            });
+        }
+    }
+
+    const onCloseMemoFormPopup = () =>{
+        closePopup();
+    }
+
+    const onClearMemoFormPopup = () =>{
+        switch(popupMemoMode.value) {
+            case 'create':
+                if(confirm("入力内容を消去しますか？")){
+                    //日付だけ入れなおす
+                    const date = memoEditForm.date;
+                    resetMemoEditForm();
+                    memoEditForm.date = date;
+                }
+                return;
+
+            default:
+                return;
+        }
+    }
+
+    const onDeleteMemoFormPopup = () =>{
+        const MAX_PREVIEW_LENGTH = 20;
+        const content = selectedMemo.value.content;
+        const contentPreview = content.length > MAX_PREVIEW_LENGTH ? content.slice(0, MAX_PREVIEW_LENGTH) + "…" : content;
+        const deleteMessage = `メモ（${selectedMemo.value.date.slice(0, 10)} ${contentPreview}）を削除しますか？`;
+        if(!confirm(deleteMessage)){
+            return;
+        }
+        memoUpdateForm.delete(`/memos/${selectedMemo.value.id}`, {
             preserveState: true,
             preserveScroll: true,
             onSuccess: () =>{
                 closePopup();
             },
         });
-    }
-
-    const onCloseMemoFormPopup = () =>{
-        closePopup();
     }
 
     const onClickDateHeader = (date) =>{
@@ -709,7 +791,8 @@
             @view="onViewReservation"
             @click-shift="onClickShift"
             @click-date-header="onClickDateHeader"
-            @add-memo="onClickAddMemo">
+            @add-memo="onClickAddMemo"
+            @edit-memo="onClickEditMemo">
         </WeekGrid>
 
     <!-- 予約追加ポップアップ画面 -->
@@ -742,10 +825,13 @@
 
     <MemoFormPopup
         v-if="showMemoPopup"
-        :form="memoEditForm"
+        :form="activeMemoForm"
         :formStaff="formStaff"
+        :popupMode="popupMemoMode"
         @close="onCloseMemoFormPopup"
-        @submit="onSubmitMemoFormPopup">
+        @submit="onSubmitMemoFormPopup"
+        @clear="onClearMemoFormPopup"
+        @destroy="onDeleteMemoFormPopup">
     </MemoFormPopup>
 </template>
 
