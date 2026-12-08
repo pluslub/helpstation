@@ -64,8 +64,8 @@ class ReservationUpdateRequest extends FormRequest
         return [
             'client_id' => '利用者',
             'date' => '予約日',
-            'start_time' => '予約開始時間',
-            'end_time' => '予約終了時間',
+            'start_time' => '予約開始時刻',
+            'end_time' => '予約終了時刻',
             'staff_ids.*' => '担当者',
             'support_type_id' => '支援内容',
             'vehicle_type_choice' => '車両',

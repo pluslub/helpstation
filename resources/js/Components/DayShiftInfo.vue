@@ -51,9 +51,9 @@
         if(!props.highlightedTime) return false;
         if(day.date !== props.highlightedDate) return false;
 
-        const workTime = getWorkTime(shift, page.props.amOffWorkStartTime, page.props.pmOffWorkEndTime)
+        const workTime = getWorkTime(shift)
         const workStartTime = workTime.start;
-        const workEndTime = workTime.end;
+        const workEndTime = workTime.end || '23:59';
 
         // 入力の時間（終了が空なら開始と同じ）
         const inputStartTime = props.highlightedTime.start_time;
@@ -73,7 +73,7 @@
     }
 
     const showWorkTime = (shift) => {
-        const workTime = getWorkTime(shift, page.props.amOffWorkStartTime, page.props.pmOffWorkEndTime);
+        const workTime = getWorkTime(shift);
         return {start: formatTime(workTime.start), end: formatTime(workTime.end)};
     }
 
