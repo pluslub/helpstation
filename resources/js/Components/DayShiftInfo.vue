@@ -195,14 +195,18 @@
             <div v-if="props.desiredOffs?.length > 0" class="flex items-start">
                 <span class="shrink-0">希望休：</span>
                 <div class="flex flex-wrap gap-x-3 gap-y-0.5 flex-1 min-w-0">
-                    <span v-for="(desiredOffStaff, index) in props.desiredOffs ?? []" :key="desiredOffStaff.id"
-                            class="flex items-center gap-1">
+                    <button type="button"
+                            v-for="(desiredOffStaff, index) in props.desiredOffs ?? []" :key="desiredOffStaff.id"
+                            class="flex items-center gap-1 rounded"
+                            :class="{ 'cursor-pointer hover:bg-reservation-soft' : clickableDayOff }"
+                            :disabled="!clickableDayOff"
+                            @click="onClickShift(day.date, desiredOffStaff)">
                         <span class="whitespace-nowrap">{{ desiredOffStaff.name }}</span>
                         <span v-if="desiredOffStaff.amOff && !desiredOffStaff.pmOff"
                                 class="badge bg-rest text-rest-soft text-xs">AM</span>
                         <span v-if="!desiredOffStaff.amOff && desiredOffStaff.pmOff"
                                 class="badge bg-rest text-rest-soft text-xs">PM</span>
-                    </span>
+                    </button>
                 </div>
             </div>
         </div>
