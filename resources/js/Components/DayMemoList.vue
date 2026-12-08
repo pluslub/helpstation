@@ -39,13 +39,12 @@
             <div v-for="m in props.memos"
                 :key="m.id"
                 class="grid
-                    grid-cols-[4.5rem_1fr_auto]
+                    grid-cols-[4.5rem_minmax(0,1fr)_auto]
                     border-l-4 border-memo
                     bg-memo-soft rounded-lg
                     shadow-sm
                     p-1
                     gap-x-1
-                    gap-y-2
                     max-md:grid-cols-[7rem_1fr_auto]
                     md:max-2xl:grid-cols-[minmax(0,1fr)_auto]">
                 <span class="col-start-1
@@ -54,7 +53,8 @@
                         md:max-2xl:col-span-1
                         break-words
                         line-clamp-3
-                        min-w-0"
+                        min-w-0
+                        self-center"
                     :title="m.content" >
                     {{ m.content }}</span>
                 <button @click="onClickEditMemo(m)"
@@ -66,6 +66,7 @@
                         max-md:p-2
                         row-start-1
                         col-start-3
+                        md:max-2xl:col-start-2
                         max-md:row-span-2
                         self-start"
                     title="メモを変更">
@@ -75,6 +76,7 @@
                     class="grid
                         grid-cols-2
                         gap-x-1
+                        mt-2
                         min-w-0
                         col-start-1
                         row-start-2
@@ -91,11 +93,12 @@
                 <span v-if="m.start_time || m.end_time"
                     class="col-start-2
                         row-start-2
+                        col-span-2
+                        mt-2
                         text-sm
                         self-center
                         whitespace-nowrap
-                        md:max-2xl:col-start-1
-                        md:max-2xl:col-span-2">
+                        md:max-2xl:col-start-1">
                     {{ formatMemoTime(m) }}</span>
             </div>
         </div>
