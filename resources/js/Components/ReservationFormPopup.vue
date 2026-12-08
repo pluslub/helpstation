@@ -102,10 +102,11 @@
         targetElement?.scrollIntoView({ block: 'nearest' });
     }, { flush: 'post' });
 
-    //利用者テキストボックスに入力があったら、利用者名か利用者ふりがなが一致する利用者のみの配列に変換する。
+    //利用者テキストボックスに入力があったら、利用者名か利用者ふりがなの先頭が一致する利用者のみの配列に変換する。
     const filteredClients = computed(() => {
         if(!clientSearchText.value) return props.formClients;
-        return props.formClients.filter((c) => c.last_name.includes(clientSearchText.value) || c.last_name_kana.includes(clientSearchText.value));
+        const trimmedText = clientSearchText.value.trim();
+        return props.formClients.filter((c) => c.last_name.startsWith(trimmedText) || c.last_name_kana.startsWith(trimmedText));
     });
 
     //利用者配列に変更があったら（一覧が開かれるか入力があったら）選択状態を初期化する。
