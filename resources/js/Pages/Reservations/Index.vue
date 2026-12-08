@@ -115,7 +115,8 @@ import { memo } from 'react';
     const popupPositionTop = ref(null);
 
     //自動で入れた日付を覚えておく
-    const autofillDate = ref(null);
+    const autofilledDate = ref(null);
+    const mobileSelectedDate = ref(null);
 
     //カレンダー等で選んだ日付を入力する
     const pickedDate = ref(null);
@@ -138,11 +139,6 @@ import { memo } from 'react';
         reservationUpdateForm.defaults();
 
         selectReservation.value = res;
-    }
-
-    const getDefaultReservationDate = () =>{
-        const today = formatDate(new Date());
-        return props.weekStart <= today && today < props.nextWeek ? today : props.weekStart;
     }
 
     const isAnyPopupOpen = computed (() => {
@@ -227,10 +223,9 @@ import { memo } from 'react';
     // 予約入力ポップアップの内容を空にする
     // 新規予約専用
     const resetReservationForm = () =>{
+        autofilledDate.value = null;
         reservationForm.reset();
         reservationForm.clearErrors();
-
-        autofillDate.value = null;
     }
 
     const resetMemoEditForm = () =>{
@@ -241,7 +236,7 @@ import { memo } from 'react';
     //--------------------------------------------computed関数-------------------------------------------
     const isDirtyPopup = computed(() => {
         const checkArray = [
-            reservationForm.date !== '' && reservationForm.date !== autofillDate.value,
+            reservationForm.date !== '' && reservationForm.date !== autofilledDate.value,
             reservationForm.client_id !== null,
             reservationForm.support_type_id !== null,
             reservationForm.vehicle_type_choice !== null,
@@ -311,7 +306,7 @@ import { memo } from 'react';
      * 予約入力ポップアップを表示するときの処理
      * 日付は自動入力しない（誤操作対策）
      */
-    const onClickEntryButton = (e) =>{
+    const onClickEntryButton = (e, isMobile = false) =>{
         //予約変更中ならメッセージを出す
         if(checkClosePopup()){
             return;
@@ -320,6 +315,11 @@ import { memo } from 'react';
         //押したボタンの位置を取得してポップアップの位置を調整
         const rect = e.currentTarget.getBoundingClientRect();
         setPopupPosition(rect.left, rect.bottom + popupDisplayMargin);
+
+        if(isMobile && (reservationForm.date === '' || reservationForm.date === autofilledDate.value)){
+            autofilledDate.value = mobileSelectedDate.value;
+            reservationForm.date = mobileSelectedDate.value;
+        }
 
         popupMode.value = 'create';
         showShiftPopup.value = false;
@@ -404,6 +404,10 @@ import { memo } from 'react';
             case 'create':
                 if(confirm("入力内容を消去しますか？")){
                     resetReservationForm();
+                    if(!isPcWidth()){
+                        autofilledDate.value = mobileSelectedDate.value;
+                        reservationForm.date = mobileSelectedDate.value;
+                    }
                 }
                 return;
 
@@ -726,6 +730,7 @@ import { memo } from 'react';
             </Link>
         </div>
         <div class="flex items-center gap-2 md:justify-self-end ml-auto order-2 md:order-none">
+            <!--PC用予約登録ボタン-->
             <button @click="onClickEntryButton($event)"
                     class="btn bg-reservation-medium text-ink relative hidden md:inline-flex">
                 <PlusIcon class="w-5 h-5"/>予約追加
@@ -733,7 +738,8 @@ import { memo } from 'react';
                     title="入力中の予約があります"
                     class="absolute rounded-full bg-danger ring-2 ring-surface top-0 -right-0.5 w-2.5 h-2.5"></span>
             </button>
-            <button @click="onClickEntryButton($event)"
+            <!--スマホ用予約登録ボタン-->
+            <button @click="onClickEntryButton($event, true)"
                     class="btn bg-reservation-medium text-ink md:hidden fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 rounded-full w-14 h-14 shadow-lg flex items-center justify-center z-6 "
                     aria-label="予約追加">
                 <PlusIcon class="w-5 h-5"/>
@@ -792,7 +798,8 @@ import { memo } from 'react';
             @click-shift="onClickShift"
             @click-date-header="onClickDateHeader"
             @add-memo="onClickAddMemo"
-            @edit-memo="onClickEditMemo">
+            @edit-memo="onClickEditMemo"
+            v-model:selectedDate="mobileSelectedDate">
         </WeekGrid>
 
     <!-- 予約追加ポップアップ画面 -->

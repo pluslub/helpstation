@@ -48,6 +48,8 @@
             'edit-memo',
         ]);
 
+    const selectedDate = defineModel('selectedDate');
+
     //------------------------------------------------関数-----------------------------------------------
 
     const today = formatDate(new Date());
@@ -186,8 +188,11 @@
         if(days.value.some(d => d.date === props.highlightedDate)) return props.highlightedDate;
         return days.value.some(d => d.date === today) ? today : props.weekStart;
     }
+    //最初に表示する日を入れる。一回だけ実行される。そのあとはindex.vueのrefを参照し続ける
+    if(!selectedDate.value){
+        selectedDate.value = getDefaultSelectedDate();
+    }
 
-    const selectedDate = ref(getDefaultSelectedDate());
     const selectedDay = computed(() => days.value.find(d => d.date === selectedDate.value))
     watch(() => props.weekStart, () => { selectedDate.value = getDefaultSelectedDate(); });
     watch(() => props.highlightedDate, () => {if(props.highlightedDate && days.value.some(d => d.date === props.highlightedDate)) selectedDate.value = props.highlightedDate });
