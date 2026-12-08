@@ -67,8 +67,8 @@
                         row-start-1
                         col-start-3
                         md:max-2xl:col-start-2
-                        max-md:row-span-2
                         self-start"
+                    :class="{'max-md:row-span-2 max-md:row-start-1': m.staff.length > 0 || m.start_time || m.end_time}"
                     title="メモを変更">
                     <PencilIcon class="h-4 w-4 stroke-2"/>
                 </button>
@@ -83,7 +83,8 @@
                         md:max-2xl:row-start-3
                         md:max-2xl:col-span-2
                         md:max-2xl:flex
-                        md:max-2xl:flex-wrap">
+                        md:max-2xl:flex-wrap"
+                    :class="{'md:max-2xl:mt-0': m.start_time || m.end_time}">
                     <span v-for="s in m.staff"
                     :key="s.id"
                         class="text-sm
@@ -98,7 +99,8 @@
                         text-sm
                         self-center
                         whitespace-nowrap
-                        md:max-2xl:col-start-1">
+                        md:max-2xl:col-start-1
+                        max-md:col-span-1">
                     {{ formatMemoTime(m) }}</span>
             </div>
         </div>
