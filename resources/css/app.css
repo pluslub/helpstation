@@ -60,6 +60,7 @@
     --color-highlight-soft: var(--color-emerald-200);
     --color-highlight-danger: var(--color-red-100);
     --color-marker-client: var(--color-amber-300);
+    --color-marker-memo: var(--color-green-300);
 }
 
 /* ---- 共通のクラス（3か所以上で使う形だけ） ---- */
@@ -97,8 +98,10 @@
 }
 
 /* 蛍光ペンのような下半分だけの背景（文字の span に付ける） */
-@utility marker {
-    @apply bg-linear-to-b from-transparent from-65% to-marker-client to-0% box-decoration-clone;
+@utility marker-* {
+    background-image: linear-gradient(to bottom, transparent 65%, --value(--color-marker-*) 65%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
 /* 入力フォームの1行。左に項目名（5rem）、右に入力欄 */

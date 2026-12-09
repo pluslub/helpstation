@@ -237,6 +237,18 @@ import { memo } from 'react';
     }
 
     //--------------------------------------------computed関数-------------------------------------------
+    const isEditableReservationForm = computed(() => {
+        return showPopup.value && popupMode.value !== 'view';
+    })
+
+    const isEditableMemoForm = computed(() => {
+        return showMemoPopup.value;
+    })
+
+    const canOpenShiftEdit = computed(() => {
+        return !showPopup.value && page.props.auth.isAdmin;
+    })
+
     const isDirtyPopup = computed(() => {
         const checkArray = [
             reservationForm.date !== '' && reservationForm.date !== autofilledDate.value,
@@ -261,9 +273,9 @@ import { memo } from 'react';
 
     //入力中の予約日・メモの日付を返す（見出しの色・スマホのタブに使う）
     const highlightedDate = computed(() => {
-        if(showPopup.value && popupMode.value !== 'view' && activeForm.value.date){
+        if(isEditableReservationForm.value && activeForm.value.date){
             return activeForm.value?.date;
-        }else if(showMemoPopup.value && activeMemoForm.value.date){
+        }else if(isEditableMemoForm.value && activeMemoForm.value.date){
             return activeMemoForm.value.date;
         }else{
             return null;
@@ -271,7 +283,7 @@ import { memo } from 'react';
     });
 
     const highlightedTime = computed(() => {
-        if(showPopup.value && popupMode.value !== 'view' && activeForm.value.start_time){
+        if(isEditableReservationForm.value && activeForm.value.start_time){
             return { start_time:activeForm.value?.start_time, end_time:activeForm.value?.end_time };
         }else{
             return null;
@@ -279,12 +291,11 @@ import { memo } from 'react';
     });
 
     const clickableShift = computed(() => {
-        return (showPopup.value && ( popupMode.value === 'create' || popupMode.value === 'update'))
-                || (!showPopup.value && page.props.auth.isAdmin)
+        return isEditableReservationForm.value || canOpenShiftEdit.value
     });
 
     const clickableDayOff = computed(() => {
-        return !showPopup.value && page.props.auth.isAdmin;
+        return canOpenShiftEdit.value
     });
 
     const shiftClickableDate = computed(() => {
@@ -296,7 +307,7 @@ import { memo } from 'react';
     });
 
     const clickableDateHeader = computed(() => {
-        return showPopup.value && popupMode.value !== 'view'
+        return isEditableReservationForm.value || isEditableMemoForm.value
     });
 
     const activeForm = computed(() => {
@@ -306,7 +317,6 @@ import { memo } from 'react';
     const activeMemoForm = computed(() => {
         return popupMemoMode.value === 'create' ? memoEditForm : memoUpdateForm;
     })
-
     //-----------------------------------------------event----------------------------------------------
     /**
      * 予約入力ポップアップを表示するときの処理
@@ -326,7 +336,6 @@ import { memo } from 'react';
             autofilledDate.value = mobileSelectedDate.value;
             reservationForm.date = mobileSelectedDate.value;
         }
-
         popupMode.value = 'create';
         showShiftPopup.value = false;
         showMemoPopup.value = false;
@@ -655,7 +664,13 @@ import { memo } from 'react';
     }
 
     const onClickDateHeader = (date) =>{
-        activeForm.value.date = date;
+        if(!clickableDateHeader.value) return;
+
+        if(isEditableReservationForm.value){
+            activeForm.value.date = date;
+        }else if(isEditableMemoForm.value){
+            activeMemoForm.value.date = date;
+        }
     };
 
     const onClickPrevWeek = (week) => {

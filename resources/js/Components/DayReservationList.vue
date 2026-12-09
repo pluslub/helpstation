@@ -104,7 +104,7 @@
                 </span>
                 <!--利用者名-->
                 <div class="col-start-1 row-start-1 self-center">
-                    <span class="marker px-1">{{ res.client.last_name }}</span>
+                    <span class="marker-client px-1">{{ res.client.last_name }}</span>
                 </div>
                 <!--支援内容-->
                 <div class="min-w-0 col-start-2 row-start-1 md:max-2xl:col-start-1 max-2xl:contents">
