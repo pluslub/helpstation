@@ -478,7 +478,7 @@ import { memo } from 'react';
      * @param res, rect
      */
     const onUpdateReservation = (res, rect) =>{
-        if(!page.props.auth.isAdmin) return;
+        if(!page.props.auth.canEditReservation) return;
         if(showPopup.value && openedReservationId.value === res.id && popupMode.value === 'update') return;
 
         setValue(res);

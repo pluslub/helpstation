@@ -146,13 +146,13 @@
                                     <ClockIcon class="h-4 w-4 stroke-2"/>
                             </button>
                             <button title="編集"
-                                v-if="page.props.auth.isAdmin && !props.readonly"
+                                v-if="page.props.auth.canEditReservation && !props.readonly"
                                 @click="onClickUpdateButton(res, $event)"
                                 class="btn btn-outline border-line p-1.5 max-md:p-2">
                                 <PencilIcon class="h-4 w-4 stroke-2"/>
                             </button>
                             <button title="閲覧"
-                                v-if="!page.props.auth.isAdmin && !props.readonly"
+                                v-if="!page.props.auth.canEditReservation && !props.readonly"
                                 @click="onClickViewButton(res, $event)"
                                 class="btn btn-outline border-line p-1.5 max-md:p-2">
                                 <EyeIcon class="h-4 w-4 stroke-2"/>

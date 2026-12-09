@@ -350,7 +350,7 @@
             <button
                 v-if="popupMode !=='view'"
                 @click="onSubmit()"
-                :disabled="form.processing"
+                :disabled="form.processing || (popupMode === 'update' && !form.isDirty)"
                 class="btn btn-outline border-line bg-reservation-medium text-ink">
                 <PaperAirplaneIcon class="w-5 h-5"/>申請
             </button>
@@ -362,7 +362,7 @@
                 <TrashIcon class="w-5 h-5"/>クリア
             </button>
             <button
-                v-if="popupMode ==='update'"
+                v-if="popupMode ==='update' && page.props.auth.isAdmin"
                 @click="onDestroy()"
                 :disabled="form.processing"
                 class="btn btn-outline border-danger text-danger">

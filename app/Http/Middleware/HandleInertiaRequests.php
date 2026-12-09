@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use App\Services\CurrentStaffService;
+use App\Models\Reservation;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -44,6 +45,7 @@ class HandleInertiaRequests extends Middleware
                 'isAdmin' => $loginStaff?->role === 'admin',
                 'staffId' => $loginStaff?->id,
                 'name' => $loginStaff?->name,
+                'canEditReservation' => $loginStaff?->can('update', Reservation::class) ?? false,
             ],
             'selectableMinDate' => config('helpstation_setting.selectable_min_date'),
             'selectableMaxDate' => config('helpstation_setting.selectable_max_date'),

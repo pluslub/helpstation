@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Http\Requests;
-use App\Services\CurrentStaffService;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,8 +13,7 @@ class ReservationUpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $loginStaff = app(CurrentStaffService::class)->getLoginStaff();
-        return $loginStaff?->role === 'admin';
+        return $this->user()->can('update', $this->route('reservation'));
     }
 
     /**

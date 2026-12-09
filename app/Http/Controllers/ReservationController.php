@@ -97,6 +97,41 @@ class ReservationController extends Controller
         return $logDetailArray;
     }
 
+    private function isDifferentFrom(array $validated, Reservation $reservation): bool{
+        $staffIds = $reservation->staffAssignments()
+                ->pluck('staff_id')
+                ->filter()
+                ->map(fn($id) => (int)$id)
+                ->sort()
+                ->values()
+                ->all();
+        $validatedStaffIds = collect($validated['staff_ids'] ?? [])
+                ->map(fn($id) => (int)$id)
+                ->sort()
+                ->values()
+                ->all();
+
+        $stored = [
+            'date'          => $reservation->date->toDateString(),
+            'start_time'    => $reservation->start_time === null ? null : substr($reservation->start_time, 0, 5),
+            'end_time'      => $reservation->end_time === null ? null : substr($reservation->end_time, 0, 5),
+            'remarks'       => $reservation->remarks ?? '',
+            'support_type_id'       => (int)$reservation->support_type_id,
+            'vehicle_type_choice'   => $reservation->vehicle_type_choice,
+            'staff_ids'             => $staffIds,
+        ];
+        $input = [
+            'date'       => $validated['date'],
+            'start_time' => $validated['start_time'] ?? null,
+            'end_time'   => $validated['end_time'] ?? null,
+            'remarks'    => $validated['remarks'] ?? '',
+            'support_type_id'       => (int)$validated['support_type_id'],
+            'vehicle_type_choice'   => $validated['vehicle_type_choice'],
+            'staff_ids'             => $validatedStaffIds,
+        ];
+        return $stored !== $input;
+    }
+
     //web.phpのRoute::get('/')または('/?week=')から呼び出される。
     public function index(ReservationIndexRequest $request){
         // 表示する週の基準日（指定がなければ今日）
@@ -214,7 +249,10 @@ class ReservationController extends Controller
     }
 
     public function update(ReservationUpdateRequest $request, Reservation $reservation, AuditLogger $auditLogger){
-        $validatedStaffIds = $request->validated()['staff_ids'] ?? [];
+        $validated = $request->validated();
+        if(!$this->isDifferentFrom($validated, $reservation)) return back();
+
+        $validatedStaffIds = $validated['staff_ids'] ?? [];
         $staffIds = $validatedStaffIds ? $validatedStaffIds : [null];
 
         $staffRows = $this->getStaffRows($staffIds);
@@ -222,9 +260,9 @@ class ReservationController extends Controller
         //予約担当者以外のデータを配列に書き出す。
         $updateResArray = $request->safe()->except(['staff_ids']);
 
-        //編集画面は管理者しかアクセスできないので承認済みにする。
+        //管理者が変更したら承認済み、それ以外は仮登録に戻す（再承認が必要）
         $updateValues = [
-            'status' => 'approved',
+            'status' => $request->user()->role === 'admin' ? 'approved' : 'provisional',
         ];
         $updateResArray = array_merge($updateResArray, $updateValues);
 
