@@ -218,7 +218,7 @@ import { memo } from 'react';
         memoUpdateForm.date = memo.date ? memo.date.slice(0, 10) : "";
         memoUpdateForm.start_time = memo.start_time ? memo.start_time.slice(0, 5) : "";
         memoUpdateForm.end_time = memo.end_time ? memo.end_time.slice(0, 5) : "";
-        memoUpdateForm.staff_ids = memo.staff.map(s => s.id).sort((a, b) => a- b);
+        memoUpdateForm.staff_ids = memo.staff.map(s => s.id).sort((a, b) => a - b);
         memoUpdateForm.content = memo.content;
         memoUpdateForm.defaults();
     }

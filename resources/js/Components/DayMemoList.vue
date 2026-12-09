@@ -54,7 +54,7 @@
                 <span class="absolute
                     text-memo
                     bottom-0.5
-                    right-0.5
+                    right-1
                     text-[12px]
                     leading-none">
                     {{ index+1 }}

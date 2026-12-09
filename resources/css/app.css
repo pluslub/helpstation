@@ -94,7 +94,7 @@
 
 /* バッジの形（色は使う側で bg-provisional-soft text-provisional などを付ける） */
 @utility badge {
-    @apply inline-flex items-center gap-0.5 rounded-md px-0.5 py-0.5 text-sm shrink-0 font-bold;
+    @apply inline-flex items-center gap-0.5 rounded-md px-0.5 py-0.5 text-sm shrink-0 font-bold leading-none;
 }
 
 /* 蛍光ペンのような下半分だけの背景（文字の span に付ける） */
