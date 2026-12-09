@@ -28,7 +28,7 @@
     const onKeydownEnterStaff = (e) =>{
         if(!addStaffId.value) return;
 
-        staffIds.value = [...staffIds.value, addStaffId.value];
+        staffIds.value = [...staffIds.value, addStaffId.value].sort((a, b) => a - b);
         addStaffId.value = null;
 
         isSelectingStaffByKey = false;
@@ -44,7 +44,7 @@
         if(!addStaffId.value) return;
         if(isSelectingStaffByKey) return;
 
-        staffIds.value = [...staffIds.value, addStaffId.value];
+        staffIds.value = [...staffIds.value, addStaffId.value].sort((a, b) => a - b);
         addStaffId.value = null;
     }
 

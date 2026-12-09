@@ -134,7 +134,7 @@ import { memo } from 'react';
         reservationUpdateForm.vehicle_type_choice = res.vehicle_type_choice;
         reservationUpdateForm.remarks = res.remarks ?? '';
 
-        reservationUpdateForm.staff_ids = res.staff_assignments.map(a => a.staff_id).filter(id => id !== null);
+        reservationUpdateForm.staff_ids = res.staff_assignments.map(a => a.staff_id).filter(id => id !== null).sort((a, b) => a - b);
 
         reservationUpdateForm.defaults();
 
@@ -218,7 +218,7 @@ import { memo } from 'react';
         memoUpdateForm.date = memo.date ? memo.date.slice(0, 10) : "";
         memoUpdateForm.start_time = memo.start_time ? memo.start_time.slice(0, 5) : "";
         memoUpdateForm.end_time = memo.end_time ? memo.end_time.slice(0, 5) : "";
-        memoUpdateForm.staff_ids = memo.staff.map(s => s.id);
+        memoUpdateForm.staff_ids = memo.staff.map(s => s.id).sort((a, b) => a- b);
         memoUpdateForm.content = memo.content;
         memoUpdateForm.defaults();
     }
@@ -549,7 +549,7 @@ import { memo } from 'react';
             if(activeForm.value.staff_ids.includes(shift.staffId)){
                 activeForm.value.staff_ids = activeForm.value.staff_ids.filter(id => id !== shift.staffId);
             }else{
-                activeForm.value.staff_ids.push(shift.staffId);
+                activeForm.value.staff_ids = [...activeForm.value.staff_ids, shift.staffId].sort((a, b) => a - b);
             }
         }else{
             activeForm.value.date = date;
