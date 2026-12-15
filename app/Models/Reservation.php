@@ -48,4 +48,9 @@ class Reservation extends Model
     {
         return $this->hasMany(ReservationStaff::class);
     }
+
+    public function reservationChanges()
+    {
+        return $this->hasMany(ReservationChange::class);
+    }
 }
