@@ -38,14 +38,25 @@
     --color-provisional: var(--color-yellow-900);         /* 仮登録 */
     --color-provisional-soft: var(--color-yellow-100);
     --color-provisional-line: var(--color-yellow-600);
-    --color-reassigned: var(--color-rose-600);          /* 配車変更 */
-    --color-rest-soft: var(--color-white);              /* 休み */
+
+    --color-changed: var(--color-blue-600);             /* 予約変更 */
+    --color-changed-soft: var(--color-blue-200);
+
+    --color-canceled: var(--color-gray-600);             /* 予約キャンセル */
+    --color-canceled-soft: var(--color-gray-200);
+
     --color-rest: var(--color-sky-600);
-    --color-care-vehicle-soft: var(--color-green-100);  /* 福祉車両 */
-    --color-care-vehicle: var(--color-green-900);
-    --color-company-car-soft: var(--color-sky-200);     /* 社用車 */
-    --color-company-car: var(--color-blue-900);
+    --color-rest-soft: var(--color-white);              /* 休み */
+
     --color-unassigned: var(--color-red-500);           /* 担当者未指定 */
+
+    --color-reassigned: var(--color-rose-600);          /* 配車変更 */
+
+    --color-care-vehicle: var(--color-green-900);
+    --color-care-vehicle-soft: var(--color-green-100);  /* 福祉車両 */
+
+    --color-company-car: var(--color-blue-900);
+    --color-company-car-soft: var(--color-sky-200);     /* 社用車 */
 
     /* ボタン */
     --color-danger: var(--color-red-700);               /* 削除 */

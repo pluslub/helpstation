@@ -33,6 +33,7 @@ class ReservationController extends Controller
         return Reservation::with([
                     'client','supportType','vehicle','staffAssignments.staff'
                 ])
+                ->withExists('reservationChanges')
                 ->whereBetween('date', [$start, $end])      //date列で日曜日から土曜日だけに絞る
                 ->orderBy('date')
                 ->orderBy('start_time')    //date列→start_time列→id列で並べ替え
@@ -97,7 +98,7 @@ class ReservationController extends Controller
         return $logDetailArray;
     }
 
-    private function isDifferentFrom(array $validated, Reservation $reservation): bool{
+    private function getChangedValues(array $validated, Reservation $reservation): array{
         $staffIds = $reservation->staffAssignments()
                 ->pluck('staff_id')
                 ->filter()
@@ -129,7 +130,12 @@ class ReservationController extends Controller
             'vehicle_type_choice'   => $validated['vehicle_type_choice'],
             'staff_ids'             => $validatedStaffIds,
         ];
-        return $stored !== $input;
+
+        $diffStore = collect($stored)->filter(fn($value, $key) => $value !== $input[$key]);
+        $diffInput = collect($input)->only($diffStore->keys());
+
+        $result = $diffStore->isNotEmpty() ? ['before' => $diffStore->all(), 'after' => $diffInput->all()] :[];
+        return $result;
     }
 
     //web.phpのRoute::get('/')または('/?week=')から呼び出される。
@@ -250,7 +256,8 @@ class ReservationController extends Controller
 
     public function update(ReservationUpdateRequest $request, Reservation $reservation, AuditLogger $auditLogger){
         $validated = $request->validated();
-        if(!$this->isDifferentFrom($validated, $reservation)) return back();
+        $changedValues = $this->getChangedValues($validated, $reservation);
+        if(!$changedValues) return back();
 
         $validatedStaffIds = $validated['staff_ids'] ?? [];
         $staffIds = $validatedStaffIds ? $validatedStaffIds : [null];
@@ -275,10 +282,18 @@ class ReservationController extends Controller
         //予約更新ログの変更前のデータを取得
         $beforeLogDetailArray = $this->getReservationDetailLog($reservation);
 
-        $updatedReservation = DB::transaction(function() use ($reservation, $updateResArray, $staffRows){
+        $updatedReservation = DB::transaction(function() use ($reservation, $updateResArray, $staffRows, $changedValues){
             $reservation->update($updateResArray);
             $reservation->staffAssignments()->delete();
             $reservation->staffAssignments()->createMany ($staffRows);
+
+            $reservation->reservationChanges()
+                        ->create([
+                            'staff_id' => Auth::id(),
+                            'change_type' => 'update',
+                            'before_values' => $changedValues['before'],
+                            'after_values' => $changedValues['after'],
+                        ]);
             return $reservation;
         });
 

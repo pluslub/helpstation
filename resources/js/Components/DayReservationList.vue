@@ -196,6 +196,11 @@
                             title="配車変更">
                             <ArrowPathIcon class="w-4 h-4"/>
                         </div>
+                        <div v-if="res.reservation_changes_exists"
+                            class="badge bg-changed text-changed-soft"
+                            title="予約変更">
+                            <ArrowPathIcon class="w-4 h-4"/>予約変更
+                        </div>
                     </span>
                 </div>
             </div>
