@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class Reservation extends Model
 {
@@ -19,6 +20,9 @@ class Reservation extends Model
         'remarks',
         'status',
         'vehicle_reassigned_flag',
+        'cancelled_at',
+        'cancel_reason',
+        'replaces_reservation_id',
     ];
 
     protected function casts(): array
@@ -26,6 +30,7 @@ class Reservation extends Model
         return [
             'date' => 'date:Y-m-d',
             'vehicle_reassigned_flag' => 'boolean',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -52,5 +57,20 @@ class Reservation extends Model
     public function reservationChanges()
     {
         return $this->hasMany(ReservationChange::class);
+    }
+
+    public function replacedReservation()
+    {
+        return $this->belongsTo(Reservation::class, 'replaces_reservation_id');
+    }
+
+    public function replacements()
+    {
+        return $this->hasMany(Reservation::class, 'replaces_reservation_id');
+    }
+
+    public function scopeNotCancelled(Builder $query): void
+    {
+        $query->whereNull('cancelled_at');
     }
 }
