@@ -278,7 +278,7 @@
                             class="badge bg-cancelled text-cancelled-soft"
                             title="取消">取消</div>
                         <div v-if="res.reservation_changes_exists"
-                            class="badge bg-changed text-changed-soft"
+                            class="badge bg-changed-soft text-changed"
                             title="変更">
                             <ArrowPathIcon class="w-4 h-4"/>変更
                         </div>

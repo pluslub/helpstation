@@ -39,8 +39,8 @@
     --color-provisional-soft: var(--color-yellow-100);
     --color-provisional-line: var(--color-yellow-600);
 
-    --color-changed: var(--color-rose-200);             /* 予約変更 */
-    --color-changed-soft: var(--color-rose-900);
+    --color-changed: var(--color-rose-900);             /* 予約変更 */
+    --color-changed-soft: var(--color-rose-200);
 
     --color-cancelled: var(--color-stone-600);             /* 予約キャンセル */
     --color-cancelled-soft: var(--color-stone-200);
