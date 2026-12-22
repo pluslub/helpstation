@@ -126,9 +126,11 @@
                         text-ink-muted
                         w-full
                         p-1
-                        max-md:p-2"
+                        justify-center
+                        max-md:p-2
+                        font-normal"
                     title="メモを追加">
-                <PlusIcon class="w-5 h-5"/>
+                <PlusIcon class="w-5 h-5"/>メモ
             </button>
         </div>
     </div>
