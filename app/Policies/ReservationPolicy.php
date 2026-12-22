@@ -35,6 +35,8 @@ class ReservationPolicy
     {
         return $this->canHandleReservation($staff)
             && $reservation->cancelled_at !== null
-            && !$reservation->replacements()->exists();
+            && !$reservation->replacements()->notCancelled()->exists()
+            && ($reservation->replaces_reservation_id === null
+                 || $reservation->replacedReservation->cancelled_at !== null);
     }
 }

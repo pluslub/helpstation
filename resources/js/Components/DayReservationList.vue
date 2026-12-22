@@ -161,7 +161,8 @@
                                 <!--キャンセル処理-->
                                 <span v-for="rep in res.replacements"
                                     :key="rep.id"
-                                    class="text-xs text-cancelled 2xl:hidden block">
+                                    class="text-xs text-cancelled 2xl:hidden block"
+                                    :class="{ 'line-through': isCancelled(rep) }">
                                     → 変更先：{{ `${rep.client.last_name}様 ${ formatMonthDay(rep.date) }` }}
                                 </span>
                                 <span v-if="res.replaced_reservation !== null"
@@ -210,7 +211,10 @@
                                 <PlusIcon class="h-4 w-4 stroke-2"/>
                             </button>
                             <button title="キャンセルした予約を元に戻す"
-                                v-if="isCancelled(res) && !res.replacements_exists && !props.readonly"
+                                v-if="isCancelled(res)
+                                    && !res.active_replacements_exists
+                                    && !props.readonly
+                                    && (!res.replaced_reservation || isCancelled(res.replaced_reservation))"
                                 @click="onClickUndoCancel(res)"
                                 class="btn btn-outline border-line p-1.5 max-md:p-2">
                                 <ArrowUturnLeftIcon class="h-4 w-4 stroke-2"/>
@@ -244,7 +248,8 @@
                     <!--キャンセル処理-->
                     <span v-for="rep in res.replacements"
                         :key="rep.id"
-                        class="text-xs text-cancelled block">
+                        class="text-xs text-cancelled block"
+                        :class="{ 'line-through': isCancelled(rep) }">
                         → 変更先：{{ `${rep.client.last_name}様 ${ formatMonthDay(rep.date) }` }}
                     </span>
                     <span v-if="res.replaced_reservation !== null"

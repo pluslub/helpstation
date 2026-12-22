@@ -42,11 +42,14 @@ class ReservationController extends Controller
                     'replacements.client',
                     'replacedReservation.client'
                 ])
-                ->withExists(['reservationChanges' =>
-                    fn($query) => $query->whereRaw(
-                        "reservation_change.created_at >= DATE_ADD(DATE_FORMAT(DATE_SUB(reservation.date, INTERVAL 1 MONTH), '%Y-%m-01'), INTERVAL ? DAY)",
-                        [$cutoffDay]),
-                    'replacements'])
+                ->withExists([
+                    'reservationChanges' =>
+                        fn($query) => $query->whereRaw(
+                            "reservation_change.created_at >= DATE_ADD(DATE_FORMAT(DATE_SUB(reservation.date, INTERVAL 1 MONTH), '%Y-%m-01'), INTERVAL ? DAY)",
+                            [$cutoffDay]),
+                    'replacements as active_replacements_exists' =>
+                        fn($query) => $query->notCancelled(),
+                ])
                 ->whereBetween('date', [$start, $end])      //date列で日曜日から土曜日だけに絞る
                 ->orderBy('date')
                 ->orderBy('start_time')    //date列→start_time列→id列で並べ替え
