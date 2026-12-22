@@ -12,7 +12,9 @@
      * 1024～1536px 未満が中サイズ
      * 1536px 以上がフルサイズ
      */
-    --breakpoint-md: 64rem;
+    --breakpoint-md: 78.125rem;
+     --breakpoint-xl: 78.125rem;
+     --breakpoint-2xl: 78.125rem;
 
     /* ---- 色：意味ごとの名前（ここを変えると全画面に反映される） ---- */
     /* 画面全体 */
