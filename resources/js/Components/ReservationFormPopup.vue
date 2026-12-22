@@ -88,6 +88,11 @@
         popupPositionTop.value = Math.min(Math.max(0, top), maxTop);
     }
 
+    const popupResizeObserver = new ResizeObserver(() => {
+        if(popupPositionTop.value == null) return;
+        clampPopupPosition(popupPositionLeft.value, popupPositionTop.value);
+    });
+
     const getClientName = (clientId) =>{
         return props.formClients.find(c => c.id  === clientId)?.last_name;
     }
@@ -242,6 +247,7 @@
     //ポップアップを表示したときに、画面からはみ出していれば位置を直す
     onMounted(() => {
         window.addEventListener("keydown", onKeydownEscape);
+        popupResizeObserver.observe(popup.value);
 
         //スマホ、または位置の指定がない場合は何もしない
         if(popupPositionTop.value == null) return;
@@ -252,6 +258,7 @@
         window.removeEventListener("keydown", onKeydownEscape);
         window.removeEventListener("pointermove", onDragMove);
         window.removeEventListener("pointerup", onDragEnd);
+        popupResizeObserver.disconnect();
     })
     </script>
 
