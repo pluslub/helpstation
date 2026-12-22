@@ -19,6 +19,8 @@ use App\Http\Requests\ReservationStoreRequest;
 use App\Http\Requests\ReservationUpdateRequest;
 use App\Http\Requests\ReservationApproveRequest;
 use App\Http\Requests\ReservationDestroyRequest;
+use App\Http\Requests\ReservationCancelRequest;
+use App\Http\Requests\ReservationUncancelRequest;
 use App\Services\CurrentStaffService;
 use App\Services\AuditLogger;
 use Illuminate\Support\Facades\DB;
@@ -30,10 +32,21 @@ use Illuminate\Support\Facades\Auth;
 class ReservationController extends Controller
 {
     private function getReservations(Carbon $start, Carbon $end){
+        $cutoffDay = config('helpstation_setting.change_mark_cutoff_day');
+
         return Reservation::with([
-                    'client','supportType','vehicle','staffAssignments.staff'
+                    'client',
+                    'supportType',
+                    'vehicle',
+                    'staffAssignments.staff',
+                    'replacements.client',
+                    'replacedReservation.client'
                 ])
-                ->withExists('reservationChanges')
+                ->withExists(['reservationChanges' =>
+                    fn($query) => $query->whereRaw(
+                        "reservation_change.created_at >= DATE_ADD(DATE_FORMAT(DATE_SUB(reservation.date, INTERVAL 1 MONTH), '%Y-%m-01'), INTERVAL ? DAY)",
+                        [$cutoffDay]),
+                    'replacements'])
                 ->whereBetween('date', [$start, $end])      //date列で日曜日から土曜日だけに絞る
                 ->orderBy('date')
                 ->orderBy('start_time')    //date列→start_time列→id列で並べ替え
@@ -69,6 +82,10 @@ class ReservationController extends Controller
         return $sundayList;
     }
 
+    private function getStatusByRole($role){
+        return $role === 'admin' ? 'approved' : 'provisional';
+    }
+
     private function getStaffRows(array $staffIds){
         //array_map(変換のしかた, 配列)
         //fn(引数) => (戻り値)
@@ -89,7 +106,9 @@ class ReservationController extends Controller
                                                     'vehicle_type_choice',
                                                     'vehicle_id',
                                                     'remarks',
-                                                    'status']);
+                                                    'status',
+                                                    'replaces_reservation_id',
+                                                ]);
 
         //日付2026-11-20 00:00:00　を　2026-11-20に直す
         $logReservationArray['date'] = $logReservationArray['date']->toDateString();
@@ -269,7 +288,7 @@ class ReservationController extends Controller
 
         //管理者が変更したら承認済み、それ以外は仮登録に戻す（再承認が必要）
         $updateValues = [
-            'status' => $request->user()->role === 'admin' ? 'approved' : 'provisional',
+            'status' => $this->getStatusByRole($request->user()->role),
         ];
         $updateResArray = array_merge($updateResArray, $updateValues);
 
@@ -330,6 +349,71 @@ class ReservationController extends Controller
 
         //予約削除のログ出力
         $auditLogger->log(action: 'delete', staffId: Auth::id(), table: 'reservation', targetId: $reservation->id, detail: $logDetailArray, ip: $request->ip());
+
+        return back();
+    }
+
+    public function cancel(ReservationCancelRequest $request, Reservation $reservation, AuditLogger $auditLogger){
+        $validated = $request->validated();
+
+        $vehicleId = $reservation->vehicle_id;
+
+        $cancelValues = [
+            'cancelled_at' => now(),
+            'cancel_reason' => $validated['cancel_reason'] ?? null,
+            'vehicle_id' => null,
+            'vehicle_reassigned_flag' => false,
+        ];
+
+        $beforeLogDetailArray = $this->getReservationDetailLog($reservation);
+
+        $cancelledReservation = DB::transaction(function() use ($reservation, $cancelValues, $vehicleId){
+            $reservation->update($cancelValues);
+
+            $reservation->reservationChanges()
+                        ->create([
+                            'staff_id' => Auth::id(),
+                            'change_type' => 'cancel',
+                            'before_values' => ['vehicle_id' => $vehicleId],
+                            'after_values' => ['cancel_reason' => $cancelValues['cancel_reason']],
+                        ]);
+            return $reservation;
+        });
+
+        //予約更新のログ出力
+        $afterLogDetailArray = $this->getReservationDetailLog($cancelledReservation->fresh());
+        $auditLogger->log(action: 'cancel', staffId: Auth::id(), table: 'reservation', targetId: $reservation->id, detail: ['before' => $beforeLogDetailArray, 'after' => $afterLogDetailArray], ip: $request->ip());
+
+        return back();
+    }
+
+    public function uncancel(ReservationUncancelRequest $request, Reservation $reservation, AuditLogger $auditLogger){
+        $status = $this->getStatusByRole($request->user()->role);
+        $uncancelValues = [
+            'status' => $status,
+            'cancelled_at' => null,
+            'cancel_reason' => null,
+        ];
+
+        //予約更新ログの変更前のデータを取得
+        $beforeLogDetailArray = $this->getReservationDetailLog($reservation);
+
+        $uncancelReservation = DB::transaction(function() use ($reservation, $uncancelValues, $status){
+            $reservation->update($uncancelValues);
+
+            $reservation->reservationChanges()
+                        ->create([
+                            'staff_id' => Auth::id(),
+                            'change_type' => 'uncancel',
+                            'before_values' => [],
+                            'after_values' => ['status' => $status],
+                        ]);
+            return $reservation;
+        });
+
+        //予約更新のログ出力
+        $afterLogDetailArray = $this->getReservationDetailLog($uncancelReservation->fresh());
+        $auditLogger->log(action: 'uncancel', staffId: Auth::id(), table: 'reservation', targetId: $reservation->id, detail: ['before' => $beforeLogDetailArray, 'after' => $afterLogDetailArray], ip: $request->ip());
 
         return back();
     }

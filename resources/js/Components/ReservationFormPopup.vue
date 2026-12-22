@@ -15,9 +15,12 @@
     import { usePage } from '@inertiajs/vue3'
     import { ref, onMounted, onUnmounted, watch, computed } from 'vue';
     import { useDateInputCommit } from "@/Composables/useDateInputCommit.js"
+    import { formatMonthDay } from "@/Utils/formatDate.js"
+    import { formatTime } from "@/Utils/formatTime.js"
     import { vehicleTypeLabels } from "@/Utils/vehicleTypeLabel.js"
     import { isPcWidth } from "@/Utils/isPcWidth.js"
-    import { PaperAirplaneIcon, XMarkIcon, TrashIcon } from '@heroicons/vue/24/outline';
+    import { isCancelled } from "@/Utils/reservationState.js"
+    import { PaperAirplaneIcon, XMarkIcon, TrashIcon, NoSymbolIcon } from '@heroicons/vue/24/outline';
 
     import StaffPicker from './StaffPicker.vue';
 
@@ -32,6 +35,9 @@
         popupMode: String,
         selectClientName: String,
         selectReservationId: Number,
+        selectReservation: Object,
+        cancelForm: Object,
+        cancelledReservation: Object,
     });
 
     const popupPositionLeft = defineModel('popupPositionLeft');
@@ -42,11 +48,12 @@
     const isClientListOpen = ref(false);
     const activeClientIndex = ref(-1) ;
     const clientList = ref(null);
+    const isOpenCancelReason = ref(false);
 
     let popupGapTop = null;
     let popupGapLeft = null;
 
-    const emit = defineEmits(['close', 'submit', 'clear', 'destroy', 'moveWeek']);
+    const emit = defineEmits(['close', 'submit', 'clear', 'destroy', 'moveWeek', 'cancel']);
     const onClose = () =>{
         emit('close');
     }
@@ -112,6 +119,9 @@
     //利用者配列に変更があったら（一覧が開かれるか入力があったら）選択状態を初期化する。
     watch(filteredClients, () => {
         activeClientIndex.value = filteredClients.value.length > 0 ? 0 : -1;
+    });
+    watch([() => props.selectReservationId, () => props.popupMode], () => {
+        onStopCancel();
     });
     //--------------------------------------------event-------------------------------------------
     //ポップアップのヘッダーをクリックしたらドラッグ開始と判断する
@@ -217,6 +227,17 @@
             e.stopPropagation();
         }
     }
+    const onSubmitCancel = () =>{
+        emit('cancel');
+    }
+    const onCancel = () =>{
+        isOpenCancelReason.value = true;
+    }
+    const onStopCancel = () =>{
+        isOpenCancelReason.value = false;
+        props.cancelForm.reset();
+        props.cancelForm.clearErrors();
+    }
 
     //ポップアップを表示したときに、画面からはみ出していれば位置を直す
     onMounted(() => {
@@ -245,12 +266,23 @@
                 <h1 v-if="popupMode === 'create'">予約申請</h1>
                 <h1 v-else-if="popupMode === 'update'">予約変更</h1>
                 <h1 v-else>予約内容</h1>
+                <div v-if="popupMode === 'create' && cancelledReservation != null"
+                    class="text-xs text-cancelled">
+                    {{ cancelledReservation.client.last_name }}様（{{ formatMonthDay(cancelledReservation.date) }} {{ formatTime(cancelledReservation.start_time) }}～）のキャンセルの代わり
+                </div>
+                <div v-if="popupMode === 'view'
+                    && selectReservation
+                    && isCancelled(selectReservation)
+                    && selectReservation.cancel_reason"
+                    class="text-xs text-cancelled">
+                    キャンセル理由：{{ selectReservation.cancel_reason }}
+                </div>
             </div>
             <button @click="onClose()" @pointerdown.stop>
                 <XMarkIcon class="w-5 h-5"/>
             </button>
         </div>
-        <fieldset :disabled="popupMode==='view'" class="p-2 min-w-0" @keydown.enter="onEnter">
+        <fieldset :disabled="popupMode==='view' || isOpenCancelReason" class="p-2 min-w-0" @keydown.enter="onEnter">
             <div class="flex flex-col gap-2">
                 <label class="form-row">
                     <span>予約日</span>
@@ -345,7 +377,29 @@
                 <div v-if="form.errors.remarks" class="form-danger">{{ form.errors.remarks }}</div>
             </div>
         </fieldset>
-        <div class="pb-2 flex justify-center gap-20">
+        <div v-if="isOpenCancelReason" class="p-2">
+            <label class="form-row">
+                <span>キャンセル理由</span>
+                <input class="field w-full" v-model="cancelForm.cancel_reason" maxlength="255" placeholder="空欄でも可"/>
+            </label>
+            <div v-if="cancelForm.errors.cancel_reason" class="form-danger">{{ cancelForm.errors.cancel_reason }}</div>
+            <div class="flex justify-center gap-20">
+                <button
+                    @click="onSubmitCancel()"
+                    :disabled="cancelForm.processing"
+                    class="btn btn-outline border-line bg-cancelled-soft text-cancelled">
+                    <NoSymbolIcon class="w-5 h-5"/>キャンセルする
+                </button>
+                <button
+                    @click="onStopCancel()"
+                    :disabled="cancelForm.processing"
+                    class="btn btn-outline border-line bg-surface text-ink">
+                    <XMarkIcon class="w-5 h-5"/>やめる
+                </button>
+            </div>
+        </div>
+        <div class="pb-2 flex justify-center gap-20"
+            v-if="!isOpenCancelReason">
             <!--:disabled="form.processing" ：　フォーム送信中はボタンを無効にする-->
             <button
                 v-if="popupMode !=='view'"
@@ -360,6 +414,13 @@
                 :disabled="form.processing"
                 class="btn btn-outline border-line bg-surface text-ink">
                 <TrashIcon class="w-5 h-5"/>クリア
+            </button>
+            <button
+                v-if="popupMode ==='update'"
+                @click="onCancel()"
+                :disabled="form.processing"
+                class="btn btn-outline border-line bg-cancelled-soft text-cancelled">
+                <NoSymbolIcon class="w-5 h-5"/>キャンセル
             </button>
             <button
                 v-if="popupMode ==='update' && page.props.auth.isAdmin"

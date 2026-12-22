@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { effective } from "@/Utils/effective.js"
-import { isProvisional } from "@/Utils/isProvisional.js"
+import { isProvisional, hasStaff } from "@/Utils/reservationState.js"
 
 export const useReservationFilter = (props) => {
     //--------------------------------------------ref-------------------------------------------
@@ -120,7 +120,6 @@ export const useReservationFilter = (props) => {
     // 予約情報を取得して、絞り込み条件に合う予約だけを返す（シフト・休みは絞り込まない）
     const filteredReservations = computed(() => {
         const id = filterId.value;
-        const hasStaff = (r, staffId) => r.staff_assignments.some(a => a.staff_id === staffId); //some:配列の中に条件に合う要素が1つでもあればtrueを返す
 
         switch (filterType.value) {
             case 'self':

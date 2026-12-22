@@ -41,6 +41,12 @@ Route::middleware('auth')->group(function () {
     //管理者：予約承認
     Route::patch('/reservations/{reservation}/approve', [ReservationController::class, 'approve'])->name('reservations.approve');
 
+    //職員：予約キャンセル
+    Route::patch('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('reservations.cancel');
+
+    //職員：予約キャンセル取り消し
+    Route::patch('/reservations/{reservation}/uncancel', [ReservationController::class, 'uncancel'])->name('reservations.uncancel');
+
     //管理者：予約削除
     Route::delete('/reservations/{reservation}', [ReservationController::class, 'destroy'])->name('reservations.destroy');
 

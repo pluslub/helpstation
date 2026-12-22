@@ -4,8 +4,7 @@
 
     import { effective } from "@/Utils/effective.js"
     import { formatDate } from "@/Utils/formatDate.js"
-    import { hasStaff } from "@/Utils/hasStaff.js"
-    import { isPrivateCar } from "@/Utils/isPrivateCar.js"
+    import { isPrivateCar, isCancelled, hasStaff } from "@/Utils/reservationState.js"
 
     import DayReservationList from './DayReservationList.vue';
     import DayShiftInfo from './DayShiftInfo.vue';
@@ -47,6 +46,8 @@
             'edit-memo',
             'click-prev-week',
             'click-next-week',
+            'undo-cancel',
+            'cancel-replace',
         ]);
 
     const selectedDate = defineModel('selectedDate');
@@ -113,6 +114,8 @@
         const numberMap = {};
         const countByDay = {};
         for (const r of props.allReservations) {
+            if(isCancelled(r)) continue;
+
             const day = r.date.slice(0, 10);    //yyyy-MM-ddに変換
             countByDay[day] = (countByDay[day] ?? 0) + 1;
             numberMap[r.id] = countByDay[day];
@@ -179,6 +182,14 @@
 
     const onViewReservation = (res, rect) => {
         emit('view', res, rect);
+    }
+
+    const onClickCancelReplace = (res, rect) => {
+        emit('cancel-replace', res, rect);
+    }
+
+    const onClickUndoCancel = (res) => {
+        emit('undo-cancel', res);
     }
 
     const onClickShift = (date, shift ) => {
@@ -355,7 +366,9 @@
                         :reservationNumberMap="reservationNumberMap"
                         @update="onUpdateReservation"
                         @approve="onApproveReservation"
-                        @view="onViewReservation">
+                        @view="onViewReservation"
+                        @undo-cancel="onClickUndoCancel"
+                        @cancel-replace="onClickCancelReplace">
                     </DayReservationList>
                 </div>
             </div>
@@ -461,7 +474,9 @@
                         :reservationNumberMap="reservationNumberMap"
                         @update="onUpdateReservation"
                         @approve="onApproveReservation"
-                        @view="onViewReservation">
+                        @view="onViewReservation"
+                        @undo-cancel="onClickUndoCancel"
+                        @cancel-replace="onClickCancelReplace">
                     </DayReservationList>
                 </div>
             </div>

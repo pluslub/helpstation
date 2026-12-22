@@ -58,7 +58,11 @@ class ReservationStoreRequest extends FormRequest
                 'required',
                 Rule::in(['care_vehicle', 'company_car', 'private_car', 'none'])
             ],
-            'remarks' => ['nullable', 'string']
+            'remarks' => ['nullable', 'string'],
+            'replaces_reservation_id' => [
+                'nullable',
+                Rule::exists('reservation', 'id')->whereNotNull('cancelled_at'),
+            ]
         ];
     }
 

@@ -8,18 +8,33 @@ use App\Models\Staff;
 class ReservationPolicy
 {
     /**
-     * Determine whether the user can update the model.
+     * roleが職員か管理者ならTrueを返す
      */
-    public function update(Staff $staff, ?Reservation $reservation = null): bool
+    private function canHandleReservation(Staff $staff): bool
     {
         return in_array($staff->role, ['staff', 'admin'], true);
     }
 
-    /**
-     * Determine whether the user can delete the model.
-     */
+    public function update(Staff $staff, ?Reservation $reservation = null): bool
+    {
+        //キャンセルした予約は変更できない。
+        return $this->canHandleReservation($staff) && $reservation?->cancelled_at === null;
+    }
+
     public function delete(Staff $staff, Reservation $reservation): bool
     {
         return $staff->role === 'admin';
+    }
+
+    public function cancel(Staff $staff, Reservation $reservation): bool
+    {
+        return $this->canHandleReservation($staff) && $reservation->cancelled_at === null;
+    }
+
+    public function uncancel(Staff $staff, Reservation $reservation): bool
+    {
+        return $this->canHandleReservation($staff)
+            && $reservation->cancelled_at !== null
+            && !$reservation->replacements()->exists();
     }
 }

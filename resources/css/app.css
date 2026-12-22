@@ -39,11 +39,11 @@
     --color-provisional-soft: var(--color-yellow-100);
     --color-provisional-line: var(--color-yellow-600);
 
-    --color-changed: var(--color-blue-600);             /* 予約変更 */
-    --color-changed-soft: var(--color-blue-200);
+    --color-changed: var(--color-rose-200);             /* 予約変更 */
+    --color-changed-soft: var(--color-rose-900);
 
-    --color-canceled: var(--color-gray-600);             /* 予約キャンセル */
-    --color-canceled-soft: var(--color-gray-200);
+    --color-cancelled: var(--color-stone-600);             /* 予約キャンセル */
+    --color-cancelled-soft: var(--color-stone-200);
 
     --color-rest: var(--color-sky-600);
     --color-rest-soft: var(--color-white);              /* 休み */
@@ -71,7 +71,7 @@
     --color-highlight-soft: var(--color-emerald-200);
     --color-highlight-danger: var(--color-red-100);
     --color-marker-client: var(--color-amber-300);
-    --color-marker-memo: var(--color-green-300);
+    --color-marker-memo: var(--color-green-200);
 }
 
 /* ---- 共通のクラス（3か所以上で使う形だけ） ---- */

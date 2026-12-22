@@ -18,10 +18,11 @@
     import { formatDate } from "@/Utils/formatDate.js"
     import { sliceTime } from "@/Utils/timeRange.js"
     import { isPcWidth } from "@/Utils/isPcWidth.js"
+    import { overlapTime } from '@/Utils/timeRange.js'
+    import { isCancelled } from "@/Utils/reservationState.js"
 
     //Heroicons
     import { PlusIcon, ChevronLeftIcon, ChevronRightIcon, CalendarDaysIcon } from '@heroicons/vue/24/outline';
-import { memo } from 'react';
 
     const page = usePage();
 
@@ -49,6 +50,7 @@ import { memo } from 'react';
         support_type_id: null,
         vehicle_type_choice: null,
         remarks: '',
+        replaces_reservation_id: null,
     });
 
     //予約変更画面
@@ -88,6 +90,11 @@ import { memo } from 'react';
         content: '',
     });
 
+    //キャンセル理由入力画面
+    const cancelForm = useForm({
+        cancel_reason : '',
+    });
+
     const { filterId, filterType, filteredReservations, clientOptions, staffOptions } = useReservationFilter(props);
 
     //予約入力ポップアップの幅
@@ -110,6 +117,7 @@ import { memo } from 'react';
     const selectReservation = ref(null);
     const selectedShift = ref(null);
     const selectedMemo = ref(null);
+    const cancelledReservation = ref(null);
 
     const popupPositionLeft = ref(null);
     const popupPositionTop = ref(null);
@@ -229,13 +237,13 @@ import { memo } from 'react';
         autofilledDate.value = null;
         reservationForm.reset();
         reservationForm.clearErrors();
+        cancelledReservation.value = null;
     }
 
     const resetMemoEditForm = () =>{
         memoEditForm.reset();
         memoEditForm.clearErrors();
     }
-
     //--------------------------------------------computed関数-------------------------------------------
     const isEditableReservationForm = computed(() => {
         return showPopup.value && popupMode.value !== 'view';
@@ -251,17 +259,38 @@ import { memo } from 'react';
 
     const isDirtyPopup = computed(() => {
         const checkArray = [
-            reservationForm.date !== '' && reservationForm.date !== autofilledDate.value,
+            reservationForm.date !== ''
+                && reservationForm.date !== autofilledDate.value
+                && reservationForm.date !== carriedValues.value?.date
+            ,
             reservationForm.client_id !== null,
             reservationForm.support_type_id !== null,
-            reservationForm.vehicle_type_choice !== null,
-            reservationForm.start_time !== '',
-            reservationForm.end_time !== '',
+            reservationForm.vehicle_type_choice !== null
+                && reservationForm.vehicle_type_choice !== carriedValues.value?.vehicle_type_choice
+            ,
+            reservationForm.start_time !== ''
+                && reservationForm.start_time !== carriedValues.value?.start_time
+            ,
+            reservationForm.end_time !== ''
+                && reservationForm.end_time !== carriedValues.value?.end_time
+            ,
             reservationForm.remarks !== '',
-            reservationForm.staff_ids.length > 0,
+            reservationForm.staff_ids.length > 0
+                && reservationForm.staff_ids.join(',')
+                    !== carriedValues.value?.staffKey
+            ,
         ];
         return checkArray.some(a => a);
     });
+
+    const getReplacementValues = (res)=>{
+        const date = res.date.slice(0, 10);
+        const start_time = res.start_time.slice(0, 5);
+        const end_time = res.end_time?.slice(0, 5) ?? '';
+        const vehicle_type_choice = res.vehicle_type_choice;
+        const staff_ids = res.staff_assignments.map(a => a.staff_id).filter(id => id !== null).sort((a, b) => a - b);
+        return { date, start_time, end_time, vehicle_type_choice, staff_ids };
+    }
 
     const openedReservationId = computed(() => {
         if(showPopup.value && popupMode.value !== 'create'){
@@ -317,6 +346,16 @@ import { memo } from 'react';
     const activeMemoForm = computed(() => {
         return popupMemoMode.value === 'create' ? memoEditForm : memoUpdateForm;
     })
+
+    /**
+     *キャンセルした予約から、フォームと同じ形の引き継いだ値を作る（ないときは null）
+     * staffのIDを,で繋げた文字列も返す
+     */
+    const carriedValues = computed(() => {
+        if(cancelledReservation.value == null) return null;
+        const replacement = getReplacementValues(cancelledReservation.value);
+        return {...replacement, staffKey: replacement.staff_ids.join(',')};
+    });
     //-----------------------------------------------event----------------------------------------------
     /**
      * 予約入力ポップアップを表示するときの処理
@@ -450,6 +489,18 @@ import { memo } from 'react';
         return;
     }
 
+    const onCancelPopup = () =>{
+        cancelForm.patch(`/reservations/${selectReservation.value.id}/cancel`, {
+            preserveState: true,
+            preserveScroll: true,
+            onSuccess: () =>{
+                closePopup();
+                cancelForm.reset();
+            },
+        });
+        return;
+    }
+
     /**
      * 仮申請アイコンを押したときの処理
      * 管理者以外は承認できないようにする。
@@ -502,6 +553,73 @@ import { memo } from 'react';
 
         popupMode.value = 'view';
         showShiftPopup.value = false;
+        showPopup.value = true;
+    };
+
+    /**
+     *  キャンセルをもとに戻すときに時間が重なる予約があるか
+     *
+     *  res res 自身ではない（id が違う）
+     *  キャンセルしていない（isCancelled）
+     *  時間が重なる（overlapTime）
+     *  担当者が1人でも同じ、または利用者が同じ
+     */
+    const onClickUndoCancel = (res) =>{
+        //キャンセルを取り消すときに時間が重ならないかチェック
+        const resStaffIds = res.staff_assignments.map(s => s.staff_id).filter(id => id !== null);
+        const matchedRes = props.reservations.filter(r =>
+            r.id !== res.id
+            && !isCancelled(r)
+            && r.date.slice(0, 10) === res.date.slice(0, 10)
+            && overlapTime(r.start_time, r.end_time, res.start_time, res.end_time)
+            && (
+                r.client_id === res.client_id
+                || r.staff_assignments.some(s => resStaffIds.includes(s.staff_id))
+            )
+        );
+
+        //確認メッセージ作成
+        let uncancelText = '';
+        if(matchedRes.length > 0){
+            const overlapList = matchedRes.map(r => `${r.client.last_name}様（${formatTime(r.start_time)}〜${formatTime(r.end_time)}）`).join('\n');
+            uncancelText = `以下の予約と時間が重なります。予約のキャンセルを取り消しますか？\n${overlapList}`;
+        }else{
+            uncancelText = `${res.client.last_name}様の予約のキャンセルを取り消しますか？`;
+        }
+
+        //確認メッセージ表示
+        if(!confirm(uncancelText)) return;
+
+        //キャンセル取り消し送信
+        router.patch(`/reservations/${res.id}/uncancel`, {}, {
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
+
+    //キャンセルされた予約の代わりを登録する
+    const onClickCancelReplace = (res, rect) =>{
+        //予約変更中ならやめる
+        if(checkClosePopup()){
+            return;
+        }
+        //新規入力中なら確認する
+        if(isDirtyPopup.value){
+            if(!confirm('入力中の新規の予約があります。代わりの予約の内容で上書きしますか？')) return;
+        }
+        resetReservationForm();
+
+        //初期値を入れる
+        const replaceRreservation = getReplacementValues(res);
+        Object.assign(reservationForm, replaceRreservation);
+        reservationForm.replaces_reservation_id = res.id;
+        cancelledReservation.value = res;
+
+        setSidePopupPosition(rect, popupWidth);
+
+        popupMode.value = 'create';
+        showShiftPopup.value = false;
+        showMemoPopup.value = false;
         showPopup.value = true;
     };
 
@@ -833,6 +951,8 @@ import { memo } from 'react';
             @edit-memo="onClickEditMemo"
             @click-prev-week="onClickPrevWeek"
             @click-next-week="onClickNextWeek"
+            @undo-cancel="onClickUndoCancel"
+            @cancel-replace="onClickCancelReplace"
             v-model:selectedDate="mobileSelectedDate">
         </WeekGrid>
 
@@ -848,10 +968,14 @@ import { memo } from 'react';
         :popupMode=popupMode
         :selectClientName="selectReservation?.client.last_name"
         :selectReservationId="selectReservation?.id"
+        :selectReservation="selectReservation"
+        :cancelForm="cancelForm"
+        :cancelledReservation="cancelledReservation"
         @close="onClosePopup"
         @submit="onSubmitPopup"
         @clear="onClearPopup"
         @destroy="onDestroyPopup"
+        @cancel="onCancelPopup"
         @move-week="moveWeek">
     </ReservationFormPopup>
 

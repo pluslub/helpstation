@@ -1,11 +1,11 @@
 <script setup>
     import { computed } from 'vue'
     import { usePage } from '@inertiajs/vue3';
-    import { hasStaff } from '@/Utils/hasStaff.js'
     import { overlapTime } from '@/Utils/timeRange.js'
     import { getWorkTime } from '@/Utils/workTime.js'
     import { formatTime } from '@/Utils/formatTime.js'
-    import { isProvisionalShift } from "@/Utils/isProvisional.js"
+    import { hasStaff, isCancelled } from "@/Utils/reservationState.js"
+    import { isProvisionalShift } from "@/Utils/shiftState.js"
     import { ArrowPathIcon } from '@heroicons/vue/16/solid';
 
     const props = defineProps({
@@ -68,6 +68,7 @@
             && r.date.slice(0, 10) === day.date
             && hasStaff(r, shift.staffId)
             && overlapTime(r.start_time, r.end_time, inputStartTime, inputEndTime)
+            && !isCancelled(r)
         );
         return !isBusy;
     }
