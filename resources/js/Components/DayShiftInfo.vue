@@ -108,11 +108,24 @@
     <div v-if="hasShiftInfo(day)"
         class="bg-shift-soft p-1 text-sm"
         :class="attached ? 'rounded-b-lg' : 'border-t-4 border-shift rounded-lg'">
-        <div class="md:max-xl:gap-y-1 grid grid-cols-[minmax(2rem,1fr)_auto_auto_1fr] md:max-xl:grid-cols-[minmax(0,1fr)_auto] max-md:grid-cols-[minmax(2rem,1fr)_auto_auto_1fr_minmax(2rem,1fr)_auto_auto_1fr] max-md:grid-flow-col max-md:grid-rows-[repeat(var(--shift-rows),auto)]"
+        <div class="
+            grid
+            grid-cols-[minmax(2rem,1fr)_auto_auto_1fr]
+            max-md:grid-cols-[minmax(2rem,1fr)_auto_auto_1fr_minmax(2rem,1fr)_auto_auto_1fr]
+            max-md:grid-flow-col
+            max-md:grid-rows-[repeat(var(--shift-rows),auto)]
+        "
             :style="{ '--shift-rows': shiftRowCount }">
             <button v-for="shift in shiftWorkTime"
                     :key="shift.id"
-                    class="grid grid-cols-subgrid col-span-4 md:max-xl:col-span-2 text-left rounded items-center"
+                    class="
+                        grid
+                        grid-cols-subgrid
+                        col-span-4
+                        text-left
+                        rounded
+                        items-center
+                    "
                     type="button"
                     @click="onClickShift(day.date, shift)"
                     :disabled="!clickableShiftByDay(day)"
@@ -120,29 +133,46 @@
                                 'bg-highlight-soft' : isAvailableShift(shift, day),
                                 'bg-provisional-soft' : isProvisionalShift(shift)}">
                 <span :title="shift.name" class="truncate min-w-0 pr-0.5">{{ shift.name }}</span>
-                <span class="contents md:max-xl:flex md:max-xl:col-span-2 md:max-xl:row-start-2 justify-center">
-                    <span class="text-xs flex items-center justify-end gap-1 tabular-nums whitespace-nowrap md:max-xl:min-w-[calc(6ch+1rem)]">
+                <span class="
+                    contents
+                ">
+                    <span class="
+                        text-xs
+                        flex items-center
+                        justify-end
+                        gap-1
+                        tabular-nums
+                        whitespace-nowrap
+                    ">
                         <span :class="{ 'invisible' : !checkUsePrivateCar(shift, day)?.start }"
                             title="私用車(直行)"
                             class="rounded-full bg-ink w-2 h-2 shrink-0">
                         </span>
                         <span class="text-xs tabular-nums">{{ shift.displayTime.start }}-</span>
                     </span>
-                    <span class="flex items-center gap-1 md:max-xl:min-w-[calc(6ch+1rem)]">
-                        <span class="text-xs tabular-nums">{{ shift.displayTime.end }}</span>
-                        <!--小サイズモニタ用の直帰マーク-->
-                        <span :class="{ 'invisible' : !checkUsePrivateCar(shift, day)?.end }"
-                            title="私用車(直帰)"
-                            class="rounded-full bg-ink w-2 h-2 shrink-0 hidden md:max-xl:block">
-                        </span>
-                    </span>
+                    <span class="
+                        text-xs
+                        tabular-nums
+                    ">{{ shift.displayTime.end }}</span>
                 </span>
                 <!--バッジ-->
-                <span class="flex flex-wrap items-center pl-0.5 gap-0.5 md:max-xl:col-start-2 md:max-xl:row-start-1 md:max-xl:justify-end">
-                    <!--スマホ、大サイズモニタ用の直帰マーク-->
+                <span class="
+                    flex
+                    flex-wrap
+                    items-center
+                    pl-0.5
+                    gap-0.5
+                ">
+                    <!-- 直帰マーク -->
                     <span v-if="checkUsePrivateCar(shift, day)?.end"
                         title="私用車(直帰)"
-                        class="rounded-full bg-ink w-2 h-2 shrink-0 md:max-xl:hidden">
+                        class="
+                            rounded-full
+                            bg-ink
+                            w-2
+                            h-2
+                            shrink-0
+                        ">
                     </span>
                     <span v-if="shift.amOff" class="badge bg-rest text-rest-soft text-xs">AM</span>
                     <span v-else-if="shift.pmOff" class="badge bg-rest text-rest-soft text-xs">PM</span>
