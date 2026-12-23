@@ -93,7 +93,7 @@
 
 /* 枠線だけのボタン 色は使う側でつける */
 @utility btn-outline {
-    @apply bg-surface border-1;
+    @apply bg-surface border-1 text-ink;
 }
 
 /* 入力欄（input・select・textarea）の形。入力中はメインの色の線が出る */

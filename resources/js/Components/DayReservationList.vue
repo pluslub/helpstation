@@ -62,7 +62,7 @@
             backgroundClass = 'bg-highlight-danger';
         }else if(isProvisional(res)){   //仮登録
             backgroundClass = 'bg-provisional-soft';
-        }else {
+        }else{
             backgroundClass = 'bg-surface';
         }
 
@@ -71,7 +71,14 @@
             ringClass = 'ring-2 ring-reservation';
         }
 
-        return [borderClass, backgroundClass, ringClass];
+        let textClass = null;
+        if(isCancelled(res)){
+            textClass = 'text-cancelled';
+        }else{
+            textClass = 'text-ink';
+        }
+
+        return [borderClass, backgroundClass, ringClass, textClass];
     }
 
     /**
@@ -375,7 +382,7 @@
                     </div>
                     <!-- キャンセル変更先バッジ -->
                     <div v-if="res.replaced_reservation !== null"
-                        class="badge bg-surface border border-ink text-ink"
+                        class="badge bg-surface border border-ink-muted text-ink"
                         title="取消枠">
                         <ArrowsRightLeftIcon class="w-4 h-4"/>取消枠
                     </div>
