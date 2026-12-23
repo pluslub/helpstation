@@ -6,6 +6,9 @@
     import { formatTime } from '@/Utils/formatTime.js'
     import { hasStaff, isCancelled } from "@/Utils/reservationState.js"
     import { isProvisionalShift } from "@/Utils/shiftState.js"
+
+    import TimeText from './TimeText.vue';
+
     import { ArrowPathIcon } from '@heroicons/vue/16/solid';
 
     const props = defineProps({
@@ -138,42 +141,28 @@
                 ">
                     <span class="
                         text-xs
-                        flex items-center
+                        flex
+                        items-center
                         justify-end
                         gap-1
                         tabular-nums
                         whitespace-nowrap
                     ">
-                        <span :class="{ 'invisible' : !checkUsePrivateCar(shift, day)?.start }"
-                            title="私用車(直行)"
-                            class="rounded-full bg-ink w-2 h-2 shrink-0">
-                        </span>
-                        <span class="text-xs tabular-nums">{{ shift.displayTime.start }}-</span>
+                        <span class="text-xs tabular-nums"
+                            :class="{ 'font-black' : checkUsePrivateCar(shift, day)?.start }"
+                        ><TimeText :time="shift.displayTime.start"/></span>
                     </span>
-                    <span class="
-                        text-xs
-                        tabular-nums
-                    ">{{ shift.displayTime.end }}</span>
+                    -
+                    <span class="text-xs tabular-nums"
+                        :class="{ 'font-black' : checkUsePrivateCar(shift, day)?.start }"
+                    ><TimeText :time="shift.displayTime.end"/></span>
                 </span>
                 <!--バッジ-->
                 <span class="
                     flex
-                    flex-wrap
                     items-center
-                    pl-0.5
                     gap-0.5
                 ">
-                    <!-- 直帰マーク -->
-                    <span v-if="checkUsePrivateCar(shift, day)?.end"
-                        title="私用車(直帰)"
-                        class="
-                            rounded-full
-                            bg-ink
-                            w-2
-                            h-2
-                            shrink-0
-                        ">
-                    </span>
                     <span v-if="shift.amOff" class="badge bg-rest text-rest-soft text-xs">AM</span>
                     <span v-else-if="shift.pmOff" class="badge bg-rest text-rest-soft text-xs">PM</span>
                     <span v-if="shift.changed"

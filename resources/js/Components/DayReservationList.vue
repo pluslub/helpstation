@@ -3,8 +3,9 @@
 
     import { isPrivateCar, isNotUseCar, isProvisional, isCancelled } from "@/Utils/reservationState.js"
     import { overlapTime } from "@/Utils/timeRange.js"
-    import { formatTime } from "@/Utils/formatTime.js"
     import { getVehicleTypeShortLabel } from "@/Utils/vehicleTypeLabel.js"
+
+    import TimeText from './TimeText.vue';
 
     //Heroicons
     import { PencilIcon, EyeIcon, ClockIcon, ArrowUturnLeftIcon, PlusIcon, UserCircleIcon } from '@heroicons/vue/24/outline';
@@ -316,7 +317,6 @@
                      <!--時刻ラベル-->
                     <span class="
                             flex
-                            gap-x-1
                             shrink-0
                             text-sm
                             items-center
@@ -324,13 +324,13 @@
                         "
                         :class="{'line-through':isCancelled(res)}"
                     >
-                        <ClockIcon class="w-4 h-4 stroke-2"/>
-                        {{ formatTime(res.start_time) }}〜{{ formatTime(res.end_time) }}
+                    <ClockIcon class="w-4 h-4 stroke-2"/>
+                    <TimeText :time="res.start_time"/>-<TimeText :time="res.end_time"/>
                     </span>
                     <!--担当者-->
                     <span class="
                         flex
-                        flex-wrap
+                        flex-wrap〜
                         gap-x-1
                         items-center
                         mt-1

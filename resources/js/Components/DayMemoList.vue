@@ -1,4 +1,6 @@
 <script setup>
+    import TimeText from './TimeText.vue';
+
     import { PlusIcon, PencilIcon, ClockIcon, UserCircleIcon } from '@heroicons/vue/24/outline';
 
     const props = defineProps({
@@ -13,23 +15,6 @@
     }
     const onClickEditMemo = (m) => {
         emit('edit-memo', m);
-    }
-
-    const formatMemoTime = (m) => {
-        let text = "";
-        const start = m.start_time ? m.start_time.slice(0, 5) : "";
-        const end = m.end_time ? m.end_time.slice(0, 5) : "";
-
-        if(start && end){
-            text = start + '〜' + end;
-        }
-        else if(start){
-            text = start + '〜';
-        }
-        else if(end){
-            text = '〜' + end;
-        }
-        return text;
     }
 </script>
 
@@ -114,12 +99,12 @@
                     <span v-if="m.start_time || m.end_time"
                         class="
                             flex
-                            gap-x-1
                             items-center
                             text-sm
                             whitespace-nowrap
                         ">
-                        <ClockIcon class="w-4 h-4 stroke-2"/>{{ formatMemoTime(m) }}
+                        <ClockIcon class="w-4 h-4 stroke-2"/>
+                        <TimeText :time="m.start_time"/>-<TimeText :time="m.end_time"/>
                     </span>
                     <!--担当者-->
                     <div v-if="m.staff.length > 0"

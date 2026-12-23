@@ -6,6 +6,15 @@
  */
 export const formatTime = (time) => {
     if(!time) return '';
+    const {h, m} = splitTime(time);
+    return `${h}:${m}`;
+};
+
+/**
+ * hh:mm:ss を、時と分に分ける
+ */
+export const splitTime = (time) => {
+    if(!time) return null;
     const [h, m] = time.split(':');     // '09:00:00' → ['09', '00', '00']
-    return `${Number(h)}:${m}`;         // Number('09') は 9 になる
+    return {h: Number(h), m};            // Number('09') は 9 になる
 };
