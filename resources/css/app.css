@@ -12,6 +12,7 @@
      * 1250px以上がPC画面
      */
     --breakpoint-md: 78.125rem;
+    --breakpoint-lg: 78.125rem;
     --breakpoint-xl: 78.125rem;
     --breakpoint-2xl: 78.125rem;
 
