@@ -10,9 +10,9 @@ export const getVehicleTypeLabel = (vehicleTypeChoice) => {
 };
 
 export const vehicleTypeShortLabels = {
-    care_vehicle : "福",
-    company_car : "普",
-    private_car : "私",
+    care_vehicle : "福祉車",
+    company_car : "普通車",
+    private_car : "私用車",
     none : "",
 }
 

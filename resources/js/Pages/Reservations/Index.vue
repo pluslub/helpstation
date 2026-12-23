@@ -853,7 +853,7 @@
                     class="btn btn-outline border-line text-ink"
                     aria-label="前週">
                 <ChevronLeftIcon class="w-5 h-5"/>
-                <span class="hidden xl:inline">前週</span>
+                <span class="hidden md:inline">前週</span>
             </button>
             <button type="button"
                 @click="goToWeek();"
@@ -873,7 +873,7 @@
                     @click="goToWeek(nextWeek);"
                     class="btn btn-outline border-line text-ink"
                     aria-label="次週">
-                <span class="hidden xl:inline">次週</span>
+                <span class="hidden md:inline">次週</span>
                 <ChevronRightIcon class="w-5 h-5"/>
             </button>
         </div>
@@ -897,7 +897,7 @@
             </button>
             <Link href="/reservations/monthly" class="btn btn-outline border-line text-ink hidden md:inline-flex">
                 <CalendarDaysIcon class="w-5 h-5"/>
-                <span class="hidden xl:inline">月表示</span>
+                <span class="hidden md:inline">月表示</span>
             </Link>
             <!--スマホ用週操作-->
             <div class="flex items-center gap-2 md:hidden">

@@ -1,5 +1,5 @@
 <script setup>
-    import { PlusIcon, PencilIcon } from '@heroicons/vue/24/outline';
+    import { PlusIcon, PencilIcon, ClockIcon, UserCircleIcon } from '@heroicons/vue/24/outline';
 
     const props = defineProps({
         memos: { type: Array, default: () => []},
@@ -33,91 +33,112 @@
     }
 </script>
 
+<!--
+カード（block、relative）
+├ 番号（absolute、右下）
+├ 変更のボタン（float-right）
+├ 内容（蛍光ペンの線）
+└ 時刻と担当者（flex flex-wrap、mt-1）
+    ├ 時刻（時計のアイコン）
+    └ 担当者の並び（人のアイコン）
+-->
 <template>
     <div class="
         flex
         flex-col
         gap-2
     ">
+        <!--メモカード-->
         <div v-if="props.memos.length > 0"
             class="
                 flex
                 flex-col
                 gap-2
-                max-md:grid-cols-[7rem_1fr_auto]
             ">
             <div v-for="(m, index) in props.memos"
                 :key="m.id"
-                class="grid
-                    grid-cols-[4.5rem_minmax(0,1fr)_auto]
-                    border-l-4 border-memo
+                class="
+                    border-l-4
+                    border-memo
                     bg-memo-soft
                     rounded-lg
                     shadow-sm
                     p-1
-                    gap-x-1
-                    relative"
+                    relative
+                "
                 :class="{ 'pb-3': !(m.staff.length > 0 || m.start_time || m.end_time) }">
                 <!--カード番号-->
-                <span class="absolute
+                <span class="
+                    absolute
                     text-memo
                     bottom-0.5
                     right-1
                     text-[12px]
-                    leading-none">
-                    {{ index+1 }}
+                    leading-none
+                ">{{ index+1 }}
                 </span>
-                <span class="col-start-1
-                        row-start-1
-                        col-span-2
-                        break-words
-                        line-clamp-3
-                        min-w-0
-                        self-center"
-                    :title="m.content">
-                    <span class="marker-memo px-1">{{ m.content }}</span>
-                </span>
+                <!--変更ボタン-->
                 <button @click="onClickEditMemo(m)"
                     v-if="!props.readonly"
-                        class="btn
-                        btn-outline
-                        border-line
-                        p-1.5
-                        max-md:p-2
-                        row-start-1
-                        col-start-3
-                        self-start"
-                    :class="{'max-md:row-span-2 max-md:row-start-1': m.staff.length > 0 || m.start_time || m.end_time}"
+                        class="
+                            btn
+                            btn-outline
+                            border-line
+                            float-right
+                            ml-1
+                            mb-1
+                            p-1.5
+                            max-md:p-2
+                        "
                     title="メモを変更">
                     <PencilIcon class="h-4 w-4 stroke-2"/>
                 </button>
-                <div v-if="m.staff.length > 0"
+                <!--内容-->
+                <span class="
+                        break-words
+                        line-clamp-3
+                        px-1
+                    "
+                    :title="m.content">{{ m.content }}
+                </span>
+                <div v-if="m.staff.length > 0 || m.start_time || m.end_time"
                     class="
-                        grid
-                        grid-cols-2
-                        gap-x-1
-                        min-w-0
-                        col-start-1
-                        row-start-2
+                        flex
+                        flex-wrap
+                        items-center
+                        justify-between
+                        mt-1
+                        pr-4
                     ">
-                    <span v-for="s in m.staff"
-                    :key="s.id"
-                        class="text-sm
-                        truncate">
-                    {{ s.name }}</span>
+                    <!--時刻-->
+                    <span v-if="m.start_time || m.end_time"
+                        class="
+                            flex
+                            gap-x-1
+                            items-center
+                            text-sm
+                            whitespace-nowrap
+                        ">
+                        <ClockIcon class="w-4 h-4 stroke-2"/>{{ formatMemoTime(m) }}
+                    </span>
+                    <!--担当者-->
+                    <div v-if="m.staff.length > 0"
+                        class="
+                            flex
+                            flex-wrap
+                            gap-x-1
+                            items-center
+                        ">
+                        <UserCircleIcon class="w-4 h-4 stroke-2"/>
+                        <span v-for="s in m.staff"
+                        :key="s.id"
+                            class="text-sm">
+                        {{ s.name }}</span>
+                    </div>
                 </div>
-                <span v-if="m.start_time || m.end_time"
-                    class="col-start-2
-                        row-start-2
-                        col-span-2
-                        text-sm
-                        self-center
-                        whitespace-nowrap
-                        max-md:col-span-1
-                    ">
-                    {{ formatMemoTime(m) }}</span>
             </div>
         </div>
+        <!--新規追加-->
         <div v-if="!props.readonly">
             <button @click="onClickAddMemo()"
                     class="btn
@@ -133,7 +154,7 @@
                         justify-center
                         font-normal"
                     title="メモを追加">
-                <PlusIcon class="w-5 h-5"/>メモ
+                <PlusIcon class="w-4 h-4 stroke-2"/>メモ
             </button>
         </div>
     </div>

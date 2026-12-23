@@ -11,10 +11,7 @@
      * 1250px未満がスマホ画面
      * 1250px以上がPC画面
      */
-    --breakpoint-md: 78.125rem;
-    --breakpoint-lg: 78.125rem;
-    --breakpoint-xl: 78.125rem;
-    --breakpoint-2xl: 78.125rem;
+     --breakpoint-md: 78.125rem;
 
     /* ---- 色：意味ごとの名前（ここを変えると全画面に反映される） ---- */
     /* 画面全体 */

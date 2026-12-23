@@ -7,8 +7,8 @@
     import { getVehicleTypeShortLabel } from "@/Utils/vehicleTypeLabel.js"
 
     //Heroicons
-    import { PencilIcon, EyeIcon, ClockIcon, ArrowUturnLeftIcon, PlusIcon } from '@heroicons/vue/24/outline';
-    import { ArrowPathIcon, ExclamationTriangleIcon } from '@heroicons/vue/16/solid';
+    import { PencilIcon, EyeIcon, ClockIcon, ArrowUturnLeftIcon, PlusIcon, UserCircleIcon } from '@heroicons/vue/24/outline';
+    import { ArrowPathIcon, ExclamationTriangleIcon, ArrowsRightLeftIcon } from '@heroicons/vue/16/solid';
     import { formatMonthDay } from '../Utils/formatDate';
 
 
@@ -137,6 +137,7 @@
                 class="
                     relative
                     p-1
+                    pl-2
                     rounded-lg
                     shadow-sm
                 ">
@@ -225,10 +226,10 @@
 
                 <!-- 利用者名 -->
                 <span class="
-                    px-1
-                    inline-block
-                    max-w-full
-                "
+                        mr-2
+                        inline-block
+                        max-w-full
+                    "
                     :class="isCancelled(res) ? 'line-through' : 'marker-client'"
                 >{{ res.client.last_name }}</span>
                 <!-- 支援内容 -->
@@ -264,6 +265,7 @@
                             break-words
                             line-clamp-2
                             text-xs
+                            mt-1
                         ">
                         {{ res.remarks }}
                     </span>
@@ -273,10 +275,19 @@
                             break-words
                             line-clamp-2
                             text-xs
+                            mt-1
                         ">
                         理由：{{ res.cancel_reason }}
                     </span>
                     <!--キャンセル処理-->
+                    <span v-if="res.replaced_reservation !== null"
+                        class="
+                            text-xs
+                            text-ink-muted
+                            block
+                        ">
+                        {{ `→${ res.replaced_reservation.client.last_name }様（${ formatMonthDay(res.replaced_reservation.date) }）から` }}
+                    </span>
                     <span v-for="rep in res.replacements"
                         :key="rep.id"
                         class="
@@ -285,34 +296,43 @@
                             block
                         "
                         :class="{ 'line-through': isCancelled(rep) }">
-                        → 変更先：{{ `${rep.client.last_name}様 ${ formatMonthDay(rep.date) }` }}
-                    </span>
-                    <span v-if="res.replaced_reservation !== null"
-                        class="
-                            text-xs
-                            text-cancelled
-                            block
-                        ">
-                        {{ `${ res.replaced_reservation.client.last_name }様 ${ formatMonthDay(res.replaced_reservation.date) }の代わり` }}
+                        {{ `←${rep.client.last_name}様（${ formatMonthDay(rep.date) }）へ` }}
                     </span>
                 </div>
                 <div class="
                     gap-x-1
                     flex
-                    flex-wrap-reverse
+                    flex-wrap
                     items-center
+                    justify-between
                 ">
+                     <!--時刻ラベル-->
+                    <span class="
+                            flex
+                            gap-x-1
+                            shrink-0
+                            text-sm
+                            items-center
+                            mt-1
+                        "
+                        :class="{'line-through':isCancelled(res)}"
+                    >
+                        <ClockIcon class="w-4 h-4 stroke-2"/>
+                        {{ formatTime(res.start_time) }}〜{{ formatTime(res.end_time) }}
+                    </span>
                     <!--担当者-->
                     <span class="
                         flex
                         flex-wrap
                         gap-x-1
+                        items-center
+                        mt-1
                     ">
+                        <UserCircleIcon class="h-4 w-4 stroke-2"/>
                         <span v-for="assignedStaff in res.staff_assignments"
                             :key="assignedStaff.staff_id ?? 'none'"
                             class="
                                 flex
-                                items-center
                                 gap-x-1
                             ">
                             <span class="text-sm">{{ assignedStaff.staff?.name ?? '未定' }}</span>
@@ -321,19 +341,13 @@
                             </span>
                         </span>
                     </span>
-                     <!--時刻ラベル-->
-                    <span class="
-                            shrink-0
-                            text-sm"
-                        :class="{'line-through':isCancelled(res)}"
-                    >{{ formatTime(res.start_time) }}〜{{ formatTime(res.end_time) }}</span>
                 </div>
                 <!-- バッジ -->
                 <div class="
                     flex
                     flex-wrap
                     gap-1
-                    pr-4
+                    mt-1
                 ">
                     <div v-if="!isPrivateCar(res) && !isNotUseCar(res)"
                         class="badge font-bold"
@@ -346,13 +360,24 @@
                         title="配車変更">
                         <ArrowPathIcon class="w-4 h-4"/>
                     </div>
-                    <div v-if="isCancelled(res)"
-                        class="badge bg-cancelled text-cancelled-soft"
-                        title="取消">取消</div>
+                    <!-- 予約変更バッジ
+                        前月25日以降に予約を変更すると表示される
+                    -->
                     <div v-if="res.reservation_changes_exists"
                         class="badge bg-changed-soft text-changed"
                         title="変更">
                         <ArrowPathIcon class="w-4 h-4"/>変更
+                    </div>
+                    <!-- 取消バッジ -->
+                    <div v-if="isCancelled(res)"
+                        class="badge bg-cancelled text-cancelled-soft"
+                        title="取消">取消
+                    </div>
+                    <!-- キャンセル変更先バッジ -->
+                    <div v-if="res.replaced_reservation !== null"
+                        class="badge bg-surface border border-ink text-ink"
+                        title="取消枠">
+                        <ArrowsRightLeftIcon class="w-4 h-4"/>取消枠
                     </div>
                 </div>
             </div>

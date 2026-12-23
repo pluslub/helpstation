@@ -101,7 +101,7 @@
     @：           v-on:の省略形。イベントが起きたときに実行する処理を書く。
  -->
 <template>
-    <div ref="headerRef" class="bg-surface sticky top-0 z-5 p-2 flex flex-wrap gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+    <div ref="headerRef" class="bg-surface sticky top-0 z-5 p-2 flex flex-wrap gap-2 md:grid md:grid-cols-[1fr_auto_1fr]">
         <!-- フィルター -->
         <ReservationFilter
             :staffOptions="staffOptions"
@@ -109,7 +109,7 @@
             :clientOptions="clientOptions"
             v-model:filterType="filterType"
             v-model:filterId="filterId"
-            class="lg:justify-self-start">
+            class="md:justify-self-start">
         </ReservationFilter>
         <!-- 月操作ボタン -->
         <!--
@@ -143,7 +143,7 @@
                 class="btn btn-outline border-line text-ink">
                 来月<ChevronRightIcon class="w-5 h-5"/></Link>
         </div>
-        <div class="flex items-center gap-2 lg:justify-self-end">
+        <div class="flex items-center gap-2 md:justify-self-end">
             <Link href="/" class="btn btn-outline border-line text-ink">
                 <CalendarDaysIcon class="w-5 h-5"/>週表示
             </Link>
