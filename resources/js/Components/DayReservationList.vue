@@ -330,7 +330,7 @@
                     <!--担当者-->
                     <span class="
                         flex
-                        flex-wrap〜
+                        flex-wrap
                         gap-x-1
                         items-center
                         mt-1
