@@ -107,14 +107,23 @@
     }
 </script>
 
+<!--
+行のボタン（grid grid-cols-subgrid col-span-2）
+├ 1行目
+│   ├ 名前
+│   └ 時刻・札のかたまり
+└ 2行目（変更のある職員だけ、スマホ版だけ）
+    ├ 1つ目のマス：「申請」
+    └ 2つ目のマス：申請の時刻（始業・「-」・終業）と、（AM休）など
+-->
 <template>
     <div v-if="hasShiftInfo(day)"
         class="bg-shift-soft p-1 text-sm"
         :class="attached ? 'rounded-b-lg' : 'border-t-4 border-shift rounded-lg'">
         <div class="
             grid
-            grid-cols-[minmax(2rem,1fr)_auto_auto_1fr]
-            max-md:grid-cols-[minmax(2rem,1fr)_auto_auto_1fr_minmax(2rem,1fr)_auto_auto_1fr]
+            grid-cols-[minmax(0,max-content)_1fr]
+            max-md:grid-cols-[minmax(0,max-content)_1fr_minmax(0,max-content)_1fr]
             max-md:grid-flow-col
             max-md:grid-rows-[repeat(var(--shift-rows),auto)]
         "
@@ -124,10 +133,10 @@
                     class="
                         grid
                         grid-cols-subgrid
-                        col-span-4
-                        text-left
+                        col-span-2
+                        items-baseline
                         rounded
-                        items-center
+                        text-left
                     "
                     type="button"
                     @click="onClickShift(day.date, shift)"
@@ -135,61 +144,56 @@
                     :class="{   'cursor-pointer hover:bg-reservation-soft' : clickableShiftByDay(day),
                                 'bg-highlight-soft' : isAvailableShift(shift, day),
                                 'bg-provisional-soft' : isProvisionalShift(shift)}">
-                <span :title="shift.name" class="truncate min-w-0 pr-0.5">{{ shift.name }}</span>
-                <span class="
-                    contents
-                ">
-                    <span class="
-                        text-xs
-                        flex
-                        items-center
-                        justify-end
-                        gap-1
-                        tabular-nums
-                        whitespace-nowrap
-                    ">
-                        <span class="text-xs tabular-nums"
-                            :class="{ 'font-black' : checkUsePrivateCar(shift, day)?.start }"
-                        ><TimeText :time="shift.displayTime.start"/></span>
+                <span :title="shift.name" class="truncate min-w-0">{{ shift.name }}</span>
+                <!--時刻・バッジ-->
+                <span class="flex flex-wrap items-baseline gap-x-1 min-w-0 text-xs tabular-nums">
+                    <span class="flex items-baseline whitespace-nowrap">
+                        <!--始業時刻-->
+                        <span class="w-[4.5ch] flex justify-end">
+                            <span class="rounded px-0.5"
+                                :class="{ 'bg-shift-private-car' : shift.displayTime.start
+                                                                && checkUsePrivateCar(shift, day)?.start }"
+                            ><TimeText :time="shift.displayTime.start"/></span>
+                        </span>-
+                        <!--終業時刻-->
+                        <span class="w-[4.5ch] flex">
+                            <span class="rounded px-0.5"
+                                :class="{ 'bg-shift-private-car' : shift.displayTime.end
+                                                                && checkUsePrivateCar(shift, day)?.end }"
+                            ><TimeText :time="shift.displayTime.end"/></span>
+                        </span>
                     </span>
-                    -
-                    <span class="text-xs tabular-nums"
-                        :class="{ 'font-black' : checkUsePrivateCar(shift, day)?.start }"
-                    ><TimeText :time="shift.displayTime.end"/></span>
-                </span>
-                <!--バッジ-->
-                <span class="
-                    flex
-                    items-center
-                    gap-0.5
-                ">
-                    <span v-if="shift.amOff" class="badge bg-rest text-rest-soft text-xs">AM</span>
-                    <span v-else-if="shift.pmOff" class="badge bg-rest text-rest-soft text-xs">PM</span>
-                    <span v-if="shift.changed"
-                        class="badge bg-rest text-rest-soft"
-                        :title="displayAppliedTime(shift)">
-                        <ArrowPathIcon class="w-3 h-3"/>
+                    <!--バッジ-->
+                    <span v-if="shift.amOff || shift.pmOff || shift.changed" class="flex items-center gap-0.5">
+                        <span v-if="shift.amOff" class="badge bg-rest text-rest-soft text-xs">AM</span>
+                        <span v-else-if="shift.pmOff" class="badge bg-rest text-rest-soft text-xs">PM</span>
+                        <span v-if="shift.changed"
+                            class="badge bg-rest text-rest-soft"
+                            :title="displayAppliedTime(shift)">
+                            <ArrowPathIcon class="w-3 h-3"/>
+                        </span>
                     </span>
                 </span>
                 <template v-if="shift.changed">
-                    <span class="text-xs text-ink-muted md:hidden text-right">申請：</span>
-                    <template v-if="!shift.applied.amOff || !shift.applied.pmOff">
-                        <span class="text-xs text-ink-muted md:hidden text-right">
-                            {{shift.appliedTime.start}} -
-                        </span>
-                        <span class="col-span-2 text-xs text-ink-muted md:hidden">
-                            {{shift.appliedTime.end}}
-                            <span   v-if="shift.applied.amOff"
-                                    class="text-xs text-ink-muted md:hidden">
+                    <span class="md:hidden text-xs text-ink-muted text-right">申請</span>
+                    <span class="flex items-baseline md:hidden text-xs text-ink-muted tabular-nums">
+                        <template v-if="!shift.applied.amOff || !shift.applied.pmOff">
+                            <span class="w-[4.5ch] flex justify-end">
+                                <TimeText :time="shift.appliedTime.start"
+                                        class="px-0.5"/></span>-
+                            <span class="w-[4.5ch] flex">
+                                <TimeText :time="shift.appliedTime.end"
+                                        class="px-0.5"/></span>
+
+                            <span v-if="shift.applied.amOff">
                                 (AM休)
                             </span>
-                            <span   v-else-if="shift.applied.pmOff"
-                                    class="text-xs text-ink-muted md:hidden">
+                            <span v-else-if="shift.applied.pmOff">
                                 (PM休)
                             </span>
-                        </span>
-                    </template>
-                    <span v-else class="col-span-3 text-xs text-ink-muted md:hidden">申請：休み</span>
+                        </template>
+                        <span v-else>休み</span>
+                    </span>
                 </template>
             </button>
         </div>

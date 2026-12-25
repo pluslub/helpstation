@@ -40,28 +40,30 @@
     --color-memo-soft: var(--color-green-50);
 
     /* バッジ */
-    --color-provisional: var(--color-yellow-900);         /* 仮登録 */
+    --color-provisional: var(--color-yellow-900);       /* 仮登録 */
     --color-provisional-soft: var(--color-yellow-100);
     --color-provisional-line: var(--color-yellow-600);
 
     --color-changed: var(--color-rose-900);             /* 予約変更 */
     --color-changed-soft: var(--color-rose-200);
 
-    --color-cancelled: var(--color-stone-600);             /* 予約キャンセル */
+    --color-cancelled: var(--color-stone-600);          /* 予約キャンセル */
     --color-cancelled-soft: var(--color-stone-200);
 
-    --color-rest: var(--color-sky-600);
-    --color-rest-soft: var(--color-white);              /* 休み */
+    --color-rest: var(--color-sky-600);                 /* 休み */
+    --color-rest-soft: var(--color-white);
 
     --color-unassigned: var(--color-red-500);           /* 担当者未指定 */
 
     --color-reassigned: var(--color-rose-600);          /* 配車変更 */
 
-    --color-care-vehicle: var(--color-green-900);
-    --color-care-vehicle-soft: var(--color-green-100);  /* 福祉車両 */
+    --color-care-vehicle: var(--color-green-900);       /* 福祉車両 */
+    --color-care-vehicle-soft: var(--color-green-100);
 
-    --color-company-car: var(--color-blue-900);
-    --color-company-car-soft: var(--color-sky-200);     /* 社用車 */
+    --color-company-car: var(--color-blue-900);         /* 社用車 */
+    --color-company-car-soft: var(--color-sky-200);
+
+    --color-shift-private-car: var(--color-rose-300);       /* シフトの直行直帰 */
 
     /* ボタン */
     --color-danger: var(--color-red-700);               /* 削除 */
