@@ -145,6 +145,7 @@
                 class="
                     relative
                     p-1
+                    pb-1.5
                     pl-2
                     rounded-lg
                     shadow-sm
@@ -322,10 +323,21 @@
                             items-center
                             mt-1
                         "
-                        :class="{'line-through':isCancelled(res)}"
                     >
-                    <ClockIcon class="w-4 h-4 stroke-2"/>
-                    <TimeText :time="res.start_time"/>-<TimeText :time="res.end_time"/>
+                        <ClockIcon class="w-4 h-4 stroke-2"/>
+                        <span class="
+                                relative
+                            "
+                            :class="[isCancelled(res) ? `
+                                before:content-['']
+                                before:absolute
+                                before:top-1/2
+                                before:-translate-y-1/2
+                                before:inset-x-0
+                                before:h-[1.0px]
+                                before:bg-current` : '']">
+                            <TimeText :time="res.start_time"/>-<TimeText :time="res.end_time"/>
+                        </span>
                     </span>
                     <!--担当者-->
                     <span class="
@@ -343,7 +355,7 @@
                                 gap-x-1
                             ">
                             <span class="text-sm">{{ assignedStaff.staff?.name ?? '未定' }}</span>
-                            <span v-if="assignedStaff.staff_id === null">
+                            <span v-if="assignedStaff.staff_id === null && !isCancelled(res)">
                                 <ExclamationTriangleIcon class="w-4 h-4 text-unassigned"/>
                             </span>
                         </span>
