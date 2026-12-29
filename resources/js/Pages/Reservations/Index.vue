@@ -828,7 +828,7 @@
         flex-col        並べる向きを縦にする
     -->
     <div ref="headerRef"
-        class="bg-surface md:sticky md:top-0 z-5 p-2 flex flex-wrap gap-2 md:grid md:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)]">
+        class="bg-header md:sticky md:top-0 z-5 p-2 flex flex-wrap gap-2 md:grid md:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)]">
         <!-- 週操作ボタン -->
         <!--
             preserve-state

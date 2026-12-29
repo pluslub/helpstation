@@ -7,27 +7,47 @@
     /* 書体：BIZ UDPゴシック（app.blade.php で読み込み）。読み込めない場合は端末の書体 */
     --font-sans: 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', 'Meiryo', ui-sans-serif, system-ui, sans-serif;
 
+    --color-brand: #005149;   /* メインカラー */
+    --color-brand-sub: #005149;   /* サブカラー */
+
+   /* メインカラー
+        https://www.tints.dev/palette/v1:YnJhbmR8MjU4QzgyfDYwMHxwfHx8fDEwMHxt
+   */
+    --color-brand-50: #c9fef7;
+    --color-brand-100: #7bfdee;
+    --color-brand-200: #44e8d8;
+    --color-brand-300: #3bd0c2;
+    --color-brand-400: #34b8ab;
+    --color-brand-500: #2da498;
+    --color-brand-600: #258c82;
+    --color-brand-700: #1a6962;
+    --color-brand-800: #0e4540;
+    --color-brand-900: #052623;
+    --color-brand-950: #021917;
+
     /* PC版とスマホ版の切り替え。
-     * 1250px未満がスマホ画面
-     * 1250px以上がPC画面
-     --breakpoint-md: 78.125rem;
+     * 960px未満がスマホ画面
+     * 960px以上がPC画面
      */
      --breakpoint-md: 60rem;
 
 
     /* ---- 色：意味ごとの名前（ここを変えると全画面に反映される） ---- */
     /* 画面全体 */
-    --color-base: var(--color-stone-400);       /* 背景 */
+    --color-base: #F3F3F3;                      /* 背景 */
     --color-date: var(--color-stone-200);       /* 日付の背景 */
-    --color-surface: var(--color-white);       /* カード・ヘッダーの背景 */
-    --color-ink: var(--color-stone-800);       /* 本文の文字 */
-    --color-ink-muted: var(--color-stone-600); /* 補足の文字 */
-    --color-line: var(--color-stone-300);      /* 区切り線 */
+    --color-surface: #FEFFFD;                   /* カードの背景 */
+    --color-header: var(--color-brand);     /* ヘッダーの背景 */
+    --color-header-font: #D9DC41;               /* ヘッダーの文字 */
+    --color-ink: #002B27;                       /* 本文の文字 */
+    --color-ink-muted: var(--color-stone-600);  /* 補足の文字 */
+    --color-ink-white: var(--color-white);                 /* 白文字 */
+    --color-line: var(--color-stone-300);       /* 区切り線 */
 
     /* 予約（メインの色） */
-    --color-reservation: var(--color-amber-500);
-    --color-reservation-medium: var(--color-amber-300);
-    --color-reservation-soft: var(--color-amber-200);
+    --color-reservation: #258C82;
+    --color-reservation-medium: #E8EB45;
+    --color-reservation-soft: #FCFDF3;
 
     /* シフト */
     --color-shift: var(--color-sky-500);
@@ -35,9 +55,9 @@
     --color-shift-soft: var(--color-sky-50);
 
     /* メモ */
-    --color-memo: var(--color-green-700);
-    --color-memo-medium: var(--color-green-300);
-    --color-memo-soft: var(--color-green-50);
+    --color-memo: #F5CF34;
+    --color-memo-medium: #F5CF34;
+    --color-memo-soft: #FFFDF3;
 
     /* バッジ */
     --color-provisional: var(--color-yellow-900);       /* 仮登録 */
@@ -77,7 +97,7 @@
     --color-highlight: var(--color-emerald-700);
     --color-highlight-soft: var(--color-emerald-200);
     --color-highlight-danger: var(--color-red-100);
-    --color-marker-client: var(--color-amber-300);
+    --color-marker-client: #E8EB45;
     --color-marker-memo: var(--color-green-200);
 }
 

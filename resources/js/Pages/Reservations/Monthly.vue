@@ -101,7 +101,7 @@
     @：           v-on:の省略形。イベントが起きたときに実行する処理を書く。
  -->
 <template>
-    <div ref="headerRef" class="bg-surface sticky top-0 z-5 p-2 flex flex-wrap gap-2 md:grid md:grid-cols-[1fr_auto_1fr]">
+    <div ref="headerRef" class="bg-header sticky top-0 z-5 p-2 flex flex-wrap gap-2 md:grid md:grid-cols-[1fr_auto_1fr]">
         <!-- フィルター -->
         <ReservationFilter
             :staffOptions="staffOptions"
